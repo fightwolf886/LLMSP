@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "corsheaders",
     # 自定义应用
     "chat",
+"evaluation",  # 添加评测应用
 ]
 
 MIDDLEWARE = [
@@ -199,6 +200,16 @@ CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = TIME_ZONE
 
+CELERY_TASK_SOFT_TIME_LIMIT = 300  # 5分钟软超时
+CELERY_TASK_TIME_LIMIT = 600  # 10分钟硬超时
+CELERY_TASK_ACKS_LATE = True
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+# 添加评测相关配置
+EVALUATION_CONFIG = {
+    'MAX_CONCURRENT_TASKS': 5,  # 最大并发评测任务数
+    'TASK_TIMEOUT': 3600,  # 任务超时时间（秒）
+    'RESULT_RETENTION_DAYS': 90,  # 结果保留天数
+}
 # 日志配置
 LOGGING = {
     'version': 1,
@@ -243,6 +254,8 @@ LOGGING = {
         },
     },
 }
+
+
 
 # 创建日志目录
 LOGS_DIR = BASE_DIR / 'logs'

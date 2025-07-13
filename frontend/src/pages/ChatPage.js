@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Layout, Input, Button, Select, List, Card, Avatar,
-  Space, Divider, Modal, message, Spin, Empty, Tag
+  Space, Divider, Modal, message, Spin, Empty, Tag, Radio
 } from 'antd';
 import {
   SendOutlined, DeleteOutlined, PlusOutlined,
   RobotOutlined, UserOutlined, ClearOutlined,
-  SettingOutlined
+  SettingOutlined, CloudOutlined, ApiOutlined
 } from '@ant-design/icons';
 import { chatAPI } from '../services/api';
 import './ChatPage.css';
@@ -24,12 +24,20 @@ const ChatPage = () => {
   const [models, setModels] = useState([]);
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
+  const [provider, setProvider] = useState('ollama'); // 添加provider状态
+  const [config, setConfig] = useState(null); // 添加配置状态
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
+    loadConfig();
     loadModels();
     loadConversations();
   }, []);
+
+  useEffect(() => {
+    // 当provider改变时，重新加载模型列表
+    loadModels();
+  }, [provider]);
 
   useEffect(() => {
     scrollToBottom();
@@ -39,11 +47,32 @@ const ChatPage = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const loadConfig = async () => {
+    try {
+      const res = await chatAPI.getConfig();
+      setConfig(res);
+      // 设置默认provider
+      if (res.default_provider) {
+        setProvider(res.default_provider);
+      }
+      // 根据provider设置默认模型
+      if (res.default_provider === 'deepseek' && res.deepseek?.default_model) {
+        setSelectedModel(res.deepseek.default_model);
+      } else if (res.ollama?.default_model) {
+        setSelectedModel(res.ollama.default_model);
+      }
+    } catch (error) {
+      console.error('加载配置失败:', error);
+    }
+  };
+
   const loadModels = async () => {
     try {
-      const res = await chatAPI.getModels();
+      const res = await chatAPI.getModels(provider);
       setModels(res.models || []);
-      if (res.default_model) {
+
+      // 如果当前选中的模型不在列表中，选择默认模型
+      if (res.default_model && !res.models.find(m => m.name === selectedModel)) {
         setSelectedModel(res.default_model);
       }
     } catch (error) {
@@ -110,6 +139,8 @@ const ChatPage = () => {
         message: messageContent,
         conversation_id: currentConversation?.id,
         model: selectedModel,
+        provider: provider, // 添加provider参数
+        stream: false, // 暂时不使用流式响应
       });
 
       // 如果是新会话，更新当前会话信息
@@ -146,7 +177,8 @@ const ChatPage = () => {
     });
   };
 
-  const deleteConversation = (conversationId) => {
+  const deleteConversation = (conversationId, e) => {
+    e?.stopPropagation();
     Modal.confirm({
       title: '确认删除',
       content: '确定要删除这个会话吗？',
@@ -178,7 +210,7 @@ const ChatPage = () => {
     const isUser = message.role === 'user';
 
     return (
-      <div className={`message-item ${isUser ? 'user' : 'assistant'}`}>
+      <div className={`message-item ${isUser ? 'user' : 'assistant'}`} key={message.id}>
         <Avatar
           icon={isUser ? <UserOutlined /> : <RobotOutlined />}
           style={{
@@ -189,7 +221,7 @@ const ChatPage = () => {
         <div className="message-content">
           <div className="message-header">
             <span className="message-role">
-              {isUser ? '你' : selectedModel}
+              {isUser ? '你' : message.model_name || selectedModel}
             </span>
             <span className="message-time">
               {formatTime(message.created_at)}
@@ -197,7 +229,7 @@ const ChatPage = () => {
           </div>
           <div className="message-text">
             {message.content.split('\n').map((line, i) => (
-              <p key={i}>{line}</p>
+              <p key={i}>{line || '\u00A0'}</p>
             ))}
           </div>
         </div>
@@ -234,10 +266,7 @@ const ChatPage = () => {
                     danger
                     size="small"
                     icon={<DeleteOutlined />}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      deleteConversation(conversation.id);
-                    }}
+                    onClick={(e) => deleteConversation(conversation.id, e)}
                   />
                 ]}
               >
@@ -259,15 +288,38 @@ const ChatPage = () => {
       <Content className="chat-content">
         <div className="chat-header">
           <Space>
-            <span>当前模型：</span>
+            <span>AI服务：</span>
+            <Radio.Group value={provider} onChange={(e) => setProvider(e.target.value)}>
+              <Radio.Button value="ollama">
+                <ApiOutlined /> Ollama本地
+              </Radio.Button>
+              <Radio.Button value="deepseek">
+                <CloudOutlined /> DeepSeek API
+              </Radio.Button>
+            </Radio.Group>
+
+            <Divider type="vertical" />
+
+            <span>模型：</span>
             <Select
               value={selectedModel}
               onChange={setSelectedModel}
-              style={{ width: 200 }}
+              style={{ width: 250 }}
+              placeholder="选择模型"
             >
               {models.map(model => (
-                <Option key={model.name} value={model.name}>
-                  {model.name}
+                <Option key={model.name || model} value={model.name || model}>
+                  {provider === 'deepseek' ? (
+                    <Space>
+                      <CloudOutlined />
+                      {model.name || model} - {model.description || '在线模型'}
+                    </Space>
+                  ) : (
+                    <Space>
+                      <ApiOutlined />
+                      {model.name || model} ({model.size ? `${(model.size / 1024 / 1024 / 1024).toFixed(1)}GB` : '本地'})
+                    </Space>
+                  )}
                 </Option>
               ))}
             </Select>
@@ -297,11 +349,7 @@ const ChatPage = () => {
             />
           ) : (
             <div className="messages-list">
-              {messages.map((message) => (
-                <div key={message.id}>
-                  {renderMessage(message)}
-                </div>
-              ))}
+              {messages.map((message) => renderMessage(message))}
               {sending && (
                 <div className="message-item assistant">
                   <Avatar

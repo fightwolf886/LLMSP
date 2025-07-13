@@ -69,15 +69,21 @@ api.interceptors.response.use(
 export const chatAPI = {
   // 获取会话列表
   getConversations: (params) => api.get('/chat/conversations/', { params }),
-getConfig: () => api.get('/chat/models/config/'),
+
   // 获取会话详情
   getConversation: (id) => api.get(`/chat/conversations/${id}/`),
-updateConfig: (data) => api.post('/chat/models/update_config/', data),
+
   // 创建会话
   createConversation: (data) => api.post('/chat/conversations/', data),
 
-  // 发送消息
-  sendMessage: (data) => api.post('/chat/conversations/chat/', data),
+  // 发送消息 - 添加provider参数支持
+  sendMessage: (data) => api.post('/chat/conversations/chat/', {
+    message: data.message,
+    conversation_id: data.conversation_id,
+    model: data.model,
+    stream: data.stream || false,
+    provider: data.provider || 'ollama' // 默认使用ollama
+  }),
 
   // 清空会话消息
   clearMessages: (id) => api.delete(`/chat/conversations/${id}/clear_messages/`),
@@ -85,17 +91,50 @@ updateConfig: (data) => api.post('/chat/models/update_config/', data),
   // 删除会话
   deleteConversation: (id) => api.delete(`/chat/conversations/${id}/`),
 
-  // 获取可用模型
-  getModels: () => api.get('/chat/models/list_available/'),
+  // 获取可用模型 - 添加provider参数
+  getModels: (provider = 'ollama') => api.get('/chat/models/list_available/', {
+    params: { provider }
+  }),
 
-  // 健康检查
-  healthCheck: () => api.get('/chat/models/health_check/'),
+  // 获取配置
+  getConfig: () => api.get('/chat/models/config/'),
+
+  // 更新配置
+  updateConfig: (data) => api.post('/chat/models/update_config/', data),
+
+  // 健康检查 - 添加provider参数
+  healthCheck: (provider) => api.get('/chat/models/health_check/', {
+    params: provider ? { provider } : {}
+  }),
+
+  // 拉取模型（仅Ollama支持）
+  pullModel: (modelName) => api.post('/chat/models/pull/', { model_name: modelName }),
 };
 
 // 评测相关API
 export const evaluationAPI = {
   // 获取数据集列表
   getDatasets: (params) => api.get('/evaluation/datasets/', { params }),
+
+  // 上传数据集
+  uploadDataset: (formData) => api.post('/evaluation/datasets/upload/', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  }),
+
+  // 预览数据集
+  previewDataset: (id, size = 10) => api.get(`/evaluation/datasets/${id}/preview/`, {
+    params: { size }
+  }),
+
+  // 验证数据集
+  validateDataset: (id) => api.post(`/evaluation/datasets/${id}/validate/`),
+
+  // 下载数据集
+  downloadDataset: (id) => api.get(`/evaluation/datasets/${id}/download/`, {
+    responseType: 'blob'
+  }),
 
   // 获取数据集分类
   getDatasetCategories: () => api.get('/evaluation/datasets/categories/'),

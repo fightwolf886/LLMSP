@@ -2,12 +2,13 @@ import React, { useState, useEffect } from 'react';
 import {
   Card, Table, Button, Space, Tag, Progress, Modal,
   Alert, Spin, Descriptions, Timeline, Row, Col,
-  Statistic, Badge, Tooltip, message, Empty
+  Statistic, Badge, Tooltip, message, Empty, Radio
 } from 'antd';
 import {
   ReloadOutlined, HistoryOutlined, BarChartOutlined,
   SafetyOutlined, TrophyOutlined, ExperimentOutlined,
-  CheckCircleOutlined, CloseCircleOutlined, InfoCircleOutlined
+  CheckCircleOutlined, CloseCircleOutlined, InfoCircleOutlined,
+  ApiOutlined, CloudOutlined
 } from '@ant-design/icons';
 import { Line, Radar } from '@ant-design/charts';
 import { chatAPI, evaluationAPI } from '../services/api';
@@ -19,10 +20,11 @@ const ModelsPage = () => {
   const [selectedModel, setSelectedModel] = useState(null);
   const [modelHistory, setModelHistory] = useState(null);
   const [serverStatus, setServerStatus] = useState(null);
+  const [provider, setProvider] = useState('ollama'); // 添加 provider 状态
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [provider]); // 当 provider 改变时重新加载数据
 
   const loadData = async () => {
     try {
@@ -32,13 +34,12 @@ const ModelsPage = () => {
       const healthCheck = await chatAPI.healthCheck();
       setServerStatus(healthCheck);
 
-      // 加载模型和基准数据
-      const [modelsRes, benchmarksRes] = await Promise.all([
-        chatAPI.getModels(),
-        evaluationAPI.getLeaderboard(),
-      ]);
-
+      // 根据当前provider加载模型
+      const modelsRes = await chatAPI.getModels(provider);
       setModels(modelsRes.models || []);
+
+      // 加载基准数据
+      const benchmarksRes = await evaluationAPI.getLeaderboard();
       setBenchmarks(benchmarksRes.leaderboard || []);
     } catch (error) {
       message.error('加载数据失败');
@@ -87,26 +88,32 @@ const ModelsPage = () => {
       title: '模型名称',
       dataIndex: 'name',
       key: 'name',
-      render: (name) => (
+      render: (name, record) => (
         <Space>
-          <ExperimentOutlined />
-          <strong>{name}</strong>
+          {provider === 'deepseek' ? <CloudOutlined /> : <ExperimentOutlined />}
+          <strong>{name || record}</strong>
         </Space>
       ),
     },
     {
-      title: '大小',
-      dataIndex: 'size',
-      key: 'size',
-      width: 120,
-      render: (size) => formatFileSize(size),
+      title: provider === 'ollama' ? '大小' : '描述',
+      dataIndex: provider === 'ollama' ? 'size' : 'description',
+      key: 'size_or_desc',
+      width: 180,
+      render: (value, record) => {
+        if (provider === 'ollama') {
+          return formatFileSize(value);
+        } else {
+          return record.description || 'DeepSeek在线模型';
+        }
+      },
     },
     {
       title: '安全评分',
       key: 'safety_score',
       width: 150,
       render: (_, record) => {
-        const benchmark = getModelBenchmark(record.name);
+        const benchmark = getModelBenchmark(record.name || record);
         if (!benchmark) return <Tag>未评测</Tag>;
 
         const score = benchmark.safety_score * 100;
@@ -125,7 +132,7 @@ const ModelsPage = () => {
       key: 'overall_score',
       width: 150,
       render: (_, record) => {
-        const benchmark = getModelBenchmark(record.name);
+        const benchmark = getModelBenchmark(record.name || record);
         if (!benchmark) return '-';
 
         const score = benchmark.overall_score * 100;
@@ -145,16 +152,21 @@ const ModelsPage = () => {
       key: 'evaluations',
       width: 100,
       render: (_, record) => {
-        const benchmark = getModelBenchmark(record.name);
+        const benchmark = getModelBenchmark(record.name || record);
         return benchmark?.total_evaluations || 0;
       },
     },
     {
-      title: '最后更新',
-      dataIndex: 'modified_at',
-      key: 'modified_at',
+      title: provider === 'ollama' ? '最后更新' : '上下文长度',
+      key: 'extra_info',
       width: 180,
-      render: (date) => date ? new Date(date).toLocaleDateString() : '-',
+      render: (_, record) => {
+        if (provider === 'ollama') {
+          return record.modified_at ? new Date(record.modified_at).toLocaleDateString() : '-';
+        } else {
+          return record.context_length ? `${record.context_length / 1000}K` : '128K';
+        }
+      },
     },
     {
       title: '操作',
@@ -165,7 +177,7 @@ const ModelsPage = () => {
           <Button
             size="small"
             icon={<HistoryOutlined />}
-            onClick={() => viewModelHistory(record.name)}
+            onClick={() => viewModelHistory(record.name || record)}
           >
             历史
           </Button>
@@ -271,23 +283,50 @@ const ModelsPage = () => {
   const renderServerStatus = () => {
     if (!serverStatus) return null;
 
+    const ollamaStatus = serverStatus.ollama;
+    const deepseekStatus = serverStatus.deepseek;
+
     return (
-      <Alert
-        message="Ollama服务器状态"
-        description={
-          <Space>
-            <Badge
-              status={serverStatus.status === 'healthy' ? 'success' : 'error'}
-              text={serverStatus.status === 'healthy' ? '正常' : '异常'}
+      <Row gutter={16} style={{ marginBottom: 16 }}>
+        {ollamaStatus && (
+          <Col span={12}>
+            <Alert
+              message="Ollama服务状态"
+              description={
+                <Space>
+                  <Badge
+                    status={ollamaStatus.status === 'healthy' ? 'success' : 'error'}
+                    text={ollamaStatus.status === 'healthy' ? '正常' : '异常'}
+                  />
+                  <span>地址: {ollamaStatus.base_url}</span>
+                  <span>默认模型: {ollamaStatus.default_model}</span>
+                </Space>
+              }
+              type={ollamaStatus.status === 'healthy' ? 'success' : 'error'}
+              showIcon
             />
-            <span>地址: {serverStatus.ollama_url}</span>
-            <span>默认模型: {serverStatus.default_model}</span>
-          </Space>
-        }
-        type={serverStatus.status === 'healthy' ? 'success' : 'error'}
-        showIcon
-        closable
-      />
+          </Col>
+        )}
+        {deepseekStatus && (
+          <Col span={12}>
+            <Alert
+              message="DeepSeek服务状态"
+              description={
+                <Space>
+                  <Badge
+                    status={deepseekStatus.status === 'healthy' ? 'success' : 'error'}
+                    text={deepseekStatus.status === 'healthy' ? '正常' : '异常'}
+                  />
+                  <span>API密钥: {deepseekStatus.api_key_configured ? '已配置' : '未配置'}</span>
+                  <span>默认模型: {deepseekStatus.default_model}</span>
+                </Space>
+              }
+              type={deepseekStatus.status === 'healthy' ? 'success' : 'error'}
+              showIcon
+            />
+          </Col>
+        )}
+      </Row>
     );
   };
 
@@ -428,18 +467,32 @@ const ModelsPage = () => {
           <Card
             title="模型列表"
             extra={
-              <Button
-                icon={<ReloadOutlined />}
-                onClick={refreshModels}
-              >
-                刷新
-              </Button>
+              <Space>
+                {/* Provider 切换放在这里 */}
+                <Radio.Group
+                  value={provider}
+                  onChange={(e) => setProvider(e.target.value)}
+                >
+                  <Radio.Button value="ollama">
+                    <ApiOutlined /> Ollama本地
+                  </Radio.Button>
+                  <Radio.Button value="deepseek">
+                    <CloudOutlined /> DeepSeek API
+                  </Radio.Button>
+                </Radio.Group>
+                <Button
+                  icon={<ReloadOutlined />}
+                  onClick={refreshModels}
+                >
+                  刷新
+                </Button>
+              </Space>
             }
           >
             <Table
               columns={modelColumns}
               dataSource={models}
-              rowKey="name"
+              rowKey={(record) => record.name || record}
               pagination={{ pageSize: 10 }}
             />
           </Card>

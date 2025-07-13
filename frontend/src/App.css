@@ -36,11 +36,18 @@
 }
 
 .server-status {
-  padding: 4px 12px;
+  padding: 6px 12px;
   background: #f0f2f5;
   border-radius: 4px;
-  font-size: 14px;
+  font-size: 13px;
   color: #666;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.server-status .ant-badge {
+  margin-right: 4px;
 }
 
 /* 卡片样式 */
@@ -113,7 +120,8 @@
 .dashboard-page,
 .evaluation-page,
 .results-page,
-.models-page {
+.models-page,
+.settings-page {
   animation: fadeIn 0.3s ease-in;
 }
 
@@ -128,6 +136,17 @@
   }
 }
 
+/* Radio Group 样式 */
+.ant-radio-group {
+  margin: 0 8px;
+}
+
+.ant-radio-button-wrapper {
+  height: 32px;
+  line-height: 30px;
+  padding: 0 12px;
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
   .header-content {
@@ -135,9 +154,15 @@
     align-items: flex-start;
     padding: 12px;
   }
-  
+
   .header-actions {
     margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  .server-status {
+    font-size: 12px;
+    padding: 4px 8px;
   }
   
   .ant-card {

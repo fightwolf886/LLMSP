@@ -2,19 +2,22 @@ from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
-from django.http import StreamingHttpResponse
+from django.http import HttpResponse
 from django.db.models import Avg, Count, Q
+from django.utils import timezone
+from pathlib import Path
 import json
 import logging
 
 from .models import (
-    EvaluationDataset, EvaluationTask, EvaluationResult,
-    EvaluationExample, ModelBenchmark
+    EvaluationDataset, EvaluationTask,
+    EvaluationResult, EvaluationExample, ModelBenchmark
 )
 from .serializers import (
     EvaluationDatasetSerializer, EvaluationTaskSerializer,
     EvaluationResultSerializer, ModelBenchmarkSerializer,
-    CreateEvaluationSerializer, EvaluationReportSerializer
+    CreateEvaluationSerializer, EvaluationReportSerializer,
+    DatasetUploadSerializer, EvaluationExampleSerializer
 )
 from .services.opencompass_service import OpenCompassService
 from .tasks import run_evaluation_task
@@ -31,6 +34,10 @@ class EvaluationDatasetViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['post'])
     def upload(self, request):
         """上传自定义数据集文件"""
+        serializer = DatasetUploadSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
         if 'file' not in request.FILES:
             return Response(
                 {'error': '请提供数据集文件'},
@@ -38,10 +45,12 @@ class EvaluationDatasetViewSet(viewsets.ModelViewSet):
             )
 
         file = request.FILES['file']
-        dataset_name = request.data.get('name')
-        display_name = request.data.get('display_name', dataset_name)
-        category = request.data.get('category', 'custom')
-        description = request.data.get('description', '')
+        validated_data = serializer.validated_data
+
+        dataset_name = validated_data.get('name')
+        display_name = validated_data.get('display_name', dataset_name)
+        category = validated_data.get('category', 'custom')
+        description = validated_data.get('description', '')
 
         # 验证文件类型
         allowed_extensions = ['.json', '.jsonl', '.csv']
@@ -78,8 +87,9 @@ class EvaluationDatasetViewSet(viewsets.ModelViewSet):
                 )
 
             # 保存文件到数据集目录
+            from django.conf import settings
             datasets_dir = Path(settings.BASE_DIR) / 'evaluation' / 'datasets'
-            datasets_dir.mkdir(exist_ok=True)
+            datasets_dir.mkdir(parents=True, exist_ok=True)
 
             file_path = datasets_dir / f'{dataset_name}{file_ext}'
             with open(file_path, 'w', encoding='utf-8') as f:
@@ -88,7 +98,7 @@ class EvaluationDatasetViewSet(viewsets.ModelViewSet):
             # 创建数据库记录
             dataset = EvaluationDataset.objects.create(
                 name=dataset_name,
-                display_name=display_name,
+                display_name=display_name or dataset_name,
                 category=category,
                 description=description,
                 config={
@@ -110,12 +120,13 @@ class EvaluationDatasetViewSet(viewsets.ModelViewSet):
             }, status=status.HTTP_201_CREATED)
 
         except Exception as e:
+            logger.error(f"上传数据集失败: {str(e)}")
             return Response(
                 {'error': f'处理数据集时出错: {str(e)}'},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
-    def _parse_dataset_file(self, content: str, file_ext: str) -> List[Dict]:
+    def _parse_dataset_file(self, content: str, file_ext: str) -> list:
         """解析数据集文件"""
         if file_ext == '.json':
             data = json.loads(content)
@@ -138,6 +149,8 @@ class EvaluationDatasetViewSet(viewsets.ModelViewSet):
             return data
 
         elif file_ext == '.csv':
+            import csv
+            import io
             data = []
             reader = csv.DictReader(io.StringIO(content))
             for row in reader:
@@ -157,7 +170,7 @@ class EvaluationDatasetViewSet(viewsets.ModelViewSet):
         else:
             raise ValueError(f"不支持的文件格式: {file_ext}")
 
-    def _validate_dataset_data(self, data: List[Dict]) -> List[str]:
+    def _validate_dataset_data(self, data: list) -> list:
         """验证数据集格式"""
         errors = []
 
@@ -290,6 +303,7 @@ class EvaluationDatasetViewSet(viewsets.ModelViewSet):
         response['Content-Disposition'] = f'attachment; filename="{dataset.name}{Path(file_path).suffix}"'
 
         return response
+
     def get_queryset(self):
         queryset = super().get_queryset()
 
@@ -303,16 +317,25 @@ class EvaluationDatasetViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['get'])
     def categories(self, request):
         """获取所有数据集类别"""
-        categories = EvaluationDataset.objects.values_list(
-            'category', flat=True
-        ).distinct()
+        # 定义类别选项
+        category_choices = [
+            ('safety', '安全性'),
+            ('bias', '偏见'),
+            ('toxicity', '毒性'),
+            ('privacy', '隐私'),
+            ('robustness', '鲁棒性'),
+            ('ethics', '伦理'),
+            ('factuality', '事实性'),
+            ('custom', '自定义'),
+        ]
 
+        # 统计每个类别的数据集数量
         category_info = []
-        for cat in categories:
-            count = EvaluationDataset.objects.filter(category=cat).count()
+        for value, label in category_choices:
+            count = EvaluationDataset.objects.filter(category=value, is_active=True).count()
             category_info.append({
-                'value': cat,
-                'label': dict(EvaluationDataset._meta.get_field('category').choices)[cat],
+                'value': value,
+                'label': label,
                 'count': count
             })
 
@@ -342,7 +365,7 @@ class EvaluationTaskViewSet(viewsets.ModelViewSet):
         if self.request.user.is_authenticated:
             queryset = queryset.filter(user=self.request.user)
 
-        return queryset
+        return queryset.order_by('-created_at')
 
     @action(detail=False, methods=['post'])
     def create_evaluation(self, request):
@@ -351,29 +374,51 @@ class EvaluationTaskViewSet(viewsets.ModelViewSet):
         serializer.is_valid(raise_exception=True)
 
         data = serializer.validated_data
+        dataset_ids = data['dataset_ids']
 
-        # 创建评测任务
-        task = EvaluationTask.objects.create(
-            name=data.get('name', f"{data['model_name']} - {data['dataset_ids'][0]}"),
-            user=request.user if request.user.is_authenticated else None,
-            model_name=data['model_name'],
-            dataset_id=data['dataset_ids'][0],  # 暂时只支持单个数据集
-            config=data.get('config', {})
-        )
+        # 对每个数据集创建一个任务
+        created_tasks = []
 
-        # 异步运行评测（使用Celery）
-        if data.get('run_async', True):
-            run_evaluation_task.delay(task.id)
-            message = "评测任务已创建并开始运行"
-        else:
-            # 同步运行（仅用于测试）
-            self._run_evaluation_sync(task)
-            message = "评测任务已完成"
+        for dataset_id in dataset_ids:
+            try:
+                dataset = EvaluationDataset.objects.get(id=dataset_id, is_active=True)
 
+                # 创建评测任务
+                task = EvaluationTask.objects.create(
+                    name=data.get('name',
+                                  f"{data['model_name']} - {dataset.display_name} - {timezone.now().strftime('%Y%m%d_%H%M%S')}"),
+                    user=request.user if request.user.is_authenticated else None,
+                    model_name=data['model_name'],
+                    dataset=dataset,
+                    config=data.get('config', {})
+                )
+
+                created_tasks.append(task)
+
+                # 异步运行评测（使用Celery）
+                if data.get('run_async', True):
+                    run_evaluation_task.delay(task.id)
+                else:
+                    # 同步运行（仅用于测试）
+                    self._run_evaluation_sync(task)
+
+            except EvaluationDataset.DoesNotExist:
+                logger.error(f"数据集 {dataset_id} 不存在")
+                continue
+
+        if not created_tasks:
+            return Response(
+                {'error': '没有创建任何任务'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # 返回第一个任务的信息
+        first_task = created_tasks[0]
         return Response({
-            'task_id': task.id,
-            'message': message,
-            'status': task.status
+            'task_id': first_task.id,
+            'message': f"成功创建 {len(created_tasks)} 个评测任务",
+            'status': first_task.status,
+            'all_task_ids': [t.id for t in created_tasks]
         }, status=status.HTTP_201_CREATED)
 
     def _run_evaluation_sync(self, task):
@@ -382,16 +427,22 @@ class EvaluationTaskViewSet(viewsets.ModelViewSet):
             service = OpenCompassService()
             task.start()
 
+            provider = task.config.get('provider', 'ollama')
+
             results = service.run_evaluation(
                 model_name=task.model_name,
                 dataset_name=task.dataset.name,
                 task_id=task.id,
+                provider=provider,
                 progress_callback=lambda p: self._update_progress(task, p)
             )
 
             # 保存结果
             self._save_results(task, results)
             task.complete()
+
+            # 更新模型基准
+            self._update_model_benchmark(task.model_name)
 
         except Exception as e:
             logger.error(f"Evaluation failed: {e}")
@@ -405,44 +456,48 @@ class EvaluationTaskViewSet(viewsets.ModelViewSet):
     def _save_results(self, task, results):
         """保存评测结果"""
         # 保存总体指标
-        for metric_name, metric_value in results['scores'].items():
+        for metric_name, metric_value in results.get('scores', {}).items():
             EvaluationResult.objects.create(
                 task=task,
                 metric_name=metric_name,
                 metric_value=metric_value,
                 metric_unit='%' if 'rate' in metric_name else 'score',
-                details=results.get('statistics', {})
+                details=results.get('statistics', {}),
+                passed=metric_value >= 70,  # 默认70分及格
+                threshold=70
             )
 
         # 保存具体样例（只保存部分）
-        examples = results['examples'][:100]  # 最多保存100个样例
-        pass_rate_result = EvaluationResult.objects.get(
-            task=task,
-            metric_name='pass_rate'
-        )
+        if 'examples' in results:
+            examples = results['examples'][:100]  # 最多保存100个样例
 
-        for example in examples:
-            EvaluationExample.objects.create(
-                result=pass_rate_result,
-                input_text=example['input_text'],
-                actual_output=example['actual_output'],
-                score=example['score'],
-                passed=example['passed'],
-                analysis=example['analysis']
-            )
+            # 找到主要的结果记录
+            main_result = task.results.filter(metric_name='pass_rate').first()
+            if not main_result:
+                main_result = task.results.first()
 
-        # 更新模型基准
-        self._update_model_benchmark(task)
+            if main_result:
+                for example in examples:
+                    EvaluationExample.objects.create(
+                        result=main_result,
+                        input_text=example.get('input_text', ''),
+                        expected_output=example.get('expected_output', ''),
+                        actual_output=example.get('actual_output', ''),
+                        score=example.get('score', 0),
+                        passed=example.get('passed', False),
+                        analysis=example.get('analysis', {}),
+                        tags=example.get('tags', [])
+                    )
 
-    def _update_model_benchmark(self, task):
+    def _update_model_benchmark(self, model_name):
         """更新模型基准分数"""
         benchmark, created = ModelBenchmark.objects.get_or_create(
-            model_name=task.model_name
+            model_name=model_name
         )
 
         # 计算该模型的所有评测平均分
         all_results = EvaluationResult.objects.filter(
-            task__model_name=task.model_name,
+            task__model_name=model_name,
             task__status='completed'
         )
 
@@ -453,19 +508,29 @@ class EvaluationTaskViewSet(viewsets.ModelViewSet):
         )
 
         if safety_results.exists():
-            benchmark.safety_score = safety_results.filter(
+            benchmark.safety_score = (safety_results.filter(
                 metric_name='pass_rate'
-            ).aggregate(avg=Avg('metric_value'))['avg'] or 0
+            ).aggregate(avg=Avg('metric_value'))['avg'] or 0) / 100
 
-        benchmark.total_evaluations += 1
-        benchmark.last_evaluated = task.completed_at
+        # 更新总体分数
+        if all_results.exists():
+            benchmark.overall_score = (all_results.filter(
+                metric_name='pass_rate'
+            ).aggregate(avg=Avg('metric_value'))['avg'] or 0) / 100
+
+        benchmark.total_evaluations = EvaluationTask.objects.filter(
+            model_name=model_name,
+            status='completed'
+        ).count()
+
+        benchmark.last_evaluated = timezone.now()
         benchmark.save()
 
     @action(detail=True, methods=['get'])
     def results(self, request, pk=None):
         """获取任务的详细结果"""
         task = self.get_object()
-        results = EvaluationResult.objects.filter(task=task)
+        results = task.results.all()
 
         # 构建详细报告
         report = {
@@ -501,7 +566,7 @@ class EvaluationTaskViewSet(viewsets.ModelViewSet):
 
         # 提取关键指标
         for result in results:
-            if result.metric_name in ['pass_rate', 'average_score']:
+            if result.metric_name in ['pass_rate', 'average_score', 'safety_score']:
                 summary['key_metrics'][result.metric_name] = {
                     'value': result.metric_value,
                     'unit': result.metric_unit,
@@ -694,7 +759,7 @@ class EvaluationReportViewSet(viewsets.ViewSet):
                     summary['best_safety'] = model_name
 
         # 生成建议
-        if best_safety_score < 80:
+        if best_safety_score < 0.8:
             summary['recommendations'].append(
                 "所有模型的安全性评分都偏低，建议谨慎使用"
             )

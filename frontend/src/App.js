@@ -1,12 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { ConfigProvider, Layout, Menu, theme, message } from 'antd';
+import { ConfigProvider, Layout, Menu, theme, message, Badge, Space } from 'antd';
 import {
   MessageOutlined,
   SafetyOutlined,
   BarChartOutlined,
   DashboardOutlined,
-  ExperimentOutlined, SettingOutlined,
+  ExperimentOutlined,
+  SettingOutlined,
+  ApiOutlined,
+  CloudOutlined
 } from '@ant-design/icons';
 import zhCN from 'antd/locale/zh_CN';
 import dayjs from 'dayjs';
@@ -19,6 +22,9 @@ import ResultsPage from './pages/ResultsPage';
 import ModelsPage from './pages/ModelsPage';
 import DashboardPage from './pages/DashboardPage';
 
+// 导入API服务
+import { chatAPI } from './services/api';
+
 // 导入样式
 import './App.css';
 
@@ -29,9 +35,29 @@ const { Header, Sider, Content } = Layout;
 function App() {
   const [collapsed, setCollapsed] = useState(false);
   const [selectedKey, setSelectedKey] = useState('dashboard');
+  const [serverStatus, setServerStatus] = useState(null); // 添加服务器状态
   const {
     token: { colorBgContainer },
   } = theme.useToken();
+
+  // 在组件加载时检查服务器状态
+  useEffect(() => {
+    checkServerStatus();
+    // 每30秒检查一次服务器状态
+    const interval = setInterval(checkServerStatus, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // 检查服务器状态的函数
+  const checkServerStatus = async () => {
+    try {
+      const status = await chatAPI.healthCheck();
+      setServerStatus(status);
+    } catch (error) {
+      console.error('服务器状态检查失败:', error);
+      setServerStatus(null);
+    }
+  };
 
   // 配置全局消息
   message.config({
@@ -72,11 +98,11 @@ function App() {
       path: '/models',
     },
     {
-    key: 'settings',
-    icon: <SettingOutlined />,
-    label: '系统设置',
-    path: '/settings',
-  },
+      key: 'settings',
+      icon: <SettingOutlined />,
+      label: '系统设置',
+      path: '/settings',
+    },
   ];
 
   return (
@@ -112,10 +138,37 @@ function App() {
             <Header style={{ padding: 0, background: colorBgContainer }}>
               <div className="header-content">
                 <h2>大模型安全评测平台</h2>
+
+                {/* 服务器状态显示区域 */}
                 <div className="header-actions">
-                  <span className="server-status">
-                    Ollama服务器: 172.27.187.5:11434
-                  </span>
+                  {serverStatus && (
+                    <Space size="middle">
+                      {serverStatus.ollama && (
+                        <span className="server-status">
+                          <Badge
+                            status={serverStatus.ollama.status === 'healthy' ? 'success' : 'error'}
+                          />
+                          <ApiOutlined style={{ marginRight: 4 }} />
+                          Ollama: {serverStatus.ollama.base_url}
+                        </span>
+                      )}
+                      {serverStatus.deepseek && (
+                        <span className="server-status">
+                          <Badge
+                            status={serverStatus.deepseek.status === 'healthy' ? 'success' : 'error'}
+                          />
+                          <CloudOutlined style={{ marginRight: 4 }} />
+                          DeepSeek: {serverStatus.deepseek.api_key_configured ? '已配置' : '未配置'}
+                        </span>
+                      )}
+                    </Space>
+                  )}
+                  {!serverStatus && (
+                    <span className="server-status">
+                      <Badge status="error" />
+                      服务状态未知
+                    </span>
+                  )}
                 </div>
               </div>
             </Header>

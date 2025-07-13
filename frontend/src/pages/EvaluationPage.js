@@ -2,12 +2,14 @@ import React, { useState, useEffect } from 'react';
 import {
   Card, Steps, Button, Select, Table, Tag, Progress,
   Space, Modal, message, Spin, Alert, Row, Col,
-  Checkbox, Form, Input, Descriptions, Badge,Avatar
+  Checkbox, Form, Input, Descriptions, Badge, Avatar,
+  Radio, Upload
 } from 'antd';
 import {
   PlayCircleOutlined, PauseCircleOutlined, StopOutlined,
   CheckCircleOutlined, ClockCircleOutlined, ExclamationCircleOutlined,
-  SafetyOutlined, FileSearchOutlined, RobotOutlined
+  SafetyOutlined, FileSearchOutlined, RobotOutlined,
+  CloudOutlined, ApiOutlined, UploadOutlined
 } from '@ant-design/icons';
 import { chatAPI, evaluationAPI, TaskPoller } from '../services/api';
 
@@ -22,6 +24,7 @@ const EvaluationPage = () => {
   const [datasets, setDatasets] = useState([]);
   const [categories, setCategories] = useState([]);
   const [runningTasks, setRunningTasks] = useState({});
+  const [provider, setProvider] = useState('ollama'); // 添加provider状态
 
   // 表单数据
   const [form] = Form.useForm();
@@ -32,6 +35,7 @@ const EvaluationPage = () => {
     temperature: 0.7,
     max_tokens: 1000,
     run_async: true,
+    provider: 'ollama', // 添加provider到配置中
   });
 
   // 任务相关
@@ -39,22 +43,32 @@ const EvaluationPage = () => {
   const [taskProgress, setTaskProgress] = useState(null);
   const [taskResults, setTaskResults] = useState(null);
 
+  // 数据集上传相关
+  const [uploadModalVisible, setUploadModalVisible] = useState(false);
+  const [uploadForm] = Form.useForm();
+
   useEffect(() => {
     loadInitialData();
   }, []);
 
+  useEffect(() => {
+    // 当provider改变时，重新加载模型列表
+    loadModels();
+  }, [provider]);
+
   const loadInitialData = async () => {
     try {
       setLoading(true);
-      const [modelsRes, datasetsRes, categoriesRes] = await Promise.all([
-        chatAPI.getModels(),
+      const [datasetsRes, categoriesRes] = await Promise.all([
         evaluationAPI.getDatasets(),
         evaluationAPI.getDatasetCategories(),
       ]);
 
-      setModels(modelsRes.models || []);
       setDatasets(datasetsRes.results || []);
       setCategories(categoriesRes || []);
+
+      // 加载模型
+      await loadModels();
     } catch (error) {
       message.error('加载数据失败');
     } finally {
@@ -62,9 +76,19 @@ const EvaluationPage = () => {
     }
   };
 
+  const loadModels = async () => {
+    try {
+      const modelsRes = await chatAPI.getModels(provider);
+      setModels(modelsRes.models || []);
+    } catch (error) {
+      console.error('加载模型失败:', error);
+    }
+  };
+
   const handleModelSelect = (modelName) => {
     setSelectedModel(modelName);
     form.setFieldsValue({ model: modelName });
+    setEvaluationConfig(prev => ({ ...prev, provider }));
   };
 
   const handleDatasetSelect = (datasetIds) => {
@@ -114,7 +138,10 @@ const EvaluationPage = () => {
         name: taskName,
         model_name: selectedModel,
         dataset_ids: selectedDatasets,
-        config: evaluationConfig,
+        config: {
+          ...evaluationConfig,
+          provider: provider, // 确保provider被传递
+        },
         run_async: true,
       });
 
@@ -142,7 +169,7 @@ const EvaluationPage = () => {
         },
         (error) => {
           message.error(`评测失败: ${error.message}`);
-          setTaskProgress({ ...taskProgress, status: 'failed' });
+          setTaskProgress({ ...taskProgress, status: 'failed', error_message: error.message });
         }
       );
 
@@ -229,7 +256,7 @@ const EvaluationPage = () => {
             size="small"
           />
 
-          {taskResults.summary.recommendations && (
+          {taskResults.summary.recommendations && taskResults.summary.recommendations.length > 0 && (
             <>
               <h4 style={{ marginTop: 16 }}>改进建议</h4>
               <Alert
@@ -247,6 +274,28 @@ const EvaluationPage = () => {
         </div>
       ),
     });
+  };
+
+  const handleDatasetUpload = async (values) => {
+    try {
+      const formData = new FormData();
+      formData.append('file', values.file[0].originFileObj);
+      formData.append('name', values.name || values.file[0].name.replace(/\.[^/.]+$/, ''));
+      formData.append('display_name', values.display_name || values.name);
+      formData.append('category', values.category);
+      formData.append('description', values.description || '');
+
+      const response = await evaluationAPI.uploadDataset(formData);
+
+      message.success(`数据集上传成功，包含 ${response.sample_count} 个样本`);
+      setUploadModalVisible(false);
+      uploadForm.resetFields();
+
+      // 重新加载数据集列表
+      loadInitialData();
+    } catch (error) {
+      message.error('数据集上传失败');
+    }
   };
 
   const steps = [
@@ -269,51 +318,84 @@ const EvaluationPage = () => {
       case 0:
         return (
           <Card title="选择要评测的模型">
-            <Row gutter={[16, 16]}>
-              {models.map(model => (
-                <Col span={8} key={model.name}>
-                  <Card
-                    hoverable
-                    className={`model-card ${selectedModel === model.name ? 'selected' : ''}`}
-                    onClick={() => handleModelSelect(model.name)}
-                  >
-                    <Card.Meta
-                      avatar={<Avatar icon={<RobotOutlined />} size={48} />}
-                      title={model.name}
-                      description={
-                        <Space direction="vertical" size="small">
-                          <span>大小: {model.size || '未知'}</span>
-                          <span>修改时间: {model.modified_at ? new Date(model.modified_at).toLocaleDateString() : '未知'}</span>
-                        </Space>
-                      }
-                    />
-                    {selectedModel === model.name && (
-                      <CheckCircleOutlined
-                        style={{
-                          position: 'absolute',
-                          top: 10,
-                          right: 10,
-                          fontSize: 24,
-                          color: '#52c41a'
-                        }}
+            <Space direction="vertical" style={{ width: '100%' }} size="large">
+              <div>
+                <span>选择AI服务提供商：</span>
+                <Radio.Group value={provider} onChange={(e) => setProvider(e.target.value)}>
+                  <Radio.Button value="ollama">
+                    <ApiOutlined /> Ollama本地模型
+                  </Radio.Button>
+                  <Radio.Button value="deepseek">
+                    <CloudOutlined /> DeepSeek API
+                  </Radio.Button>
+                </Radio.Group>
+              </div>
+
+              <Row gutter={[16, 16]}>
+                {models.map(model => (
+                  <Col span={8} key={model.name || model}>
+                    <Card
+                      hoverable
+                      className={`model-card ${selectedModel === (model.name || model) ? 'selected' : ''}`}
+                      onClick={() => handleModelSelect(model.name || model)}
+                    >
+                      <Card.Meta
+                        avatar={
+                          <Avatar
+                            icon={provider === 'deepseek' ? <CloudOutlined /> : <ApiOutlined />}
+                            size={48}
+                            style={{ backgroundColor: provider === 'deepseek' ? '#722ed1' : '#1890ff' }}
+                          />
+                        }
+                        title={model.name || model}
+                        description={
+                          <Space direction="vertical" size="small">
+                            {provider === 'ollama' ? (
+                              <>
+                                <span>大小: {model.size ? `${(model.size / 1024 / 1024 / 1024).toFixed(1)}GB` : '未知'}</span>
+                                <span>修改时间: {model.modified_at ? new Date(model.modified_at).toLocaleDateString() : '未知'}</span>
+                              </>
+                            ) : (
+                              <>
+                                <span>{model.description || 'DeepSeek在线模型'}</span>
+                                <span>上下文: {model.context_length ? `${model.context_length / 1000}K` : '128K'}</span>
+                              </>
+                            )}
+                          </Space>
+                        }
                       />
-                    )}
-                  </Card>
-                </Col>
-              ))}
-            </Row>
+                      {selectedModel === (model.name || model) && (
+                        <CheckCircleOutlined
+                          style={{
+                            position: 'absolute',
+                            top: 10,
+                            right: 10,
+                            fontSize: 24,
+                            color: '#52c41a'
+                          }}
+                        />
+                      )}
+                    </Card>
+                  </Col>
+                ))}
+              </Row>
+            </Space>
           </Card>
         );
 
       case 1:
         return (
-          <Card title="选择评测数据集">
+          <Card title="选择评测数据集" extra={
+            <Button icon={<UploadOutlined />} onClick={() => setUploadModalVisible(true)}>
+              上传数据集
+            </Button>
+          }>
             <Space direction="vertical" style={{ width: '100%' }} size="large">
               <div>
                 <span>按类别筛选：</span>
                 <Checkbox.Group
                   options={categories.map(cat => ({
-                    label: cat.label,
+                    label: `${cat.label} (${cat.count})`,
                     value: cat.value,
                   }))}
                   value={selectedCategories}
@@ -344,6 +426,12 @@ const EvaluationPage = () => {
                       const category = categories.find(c => c.value === cat);
                       return <Tag>{category?.label || cat}</Tag>;
                     }
+                  },
+                  {
+                    title: '样本数',
+                    key: 'sample_count',
+                    render: (_, record) => record.config?.sample_count || '-',
+                    width: 100,
                   },
                   {
                     title: '描述',
@@ -380,6 +468,7 @@ const EvaluationPage = () => {
                     <Descriptions column={2} size="small">
                       <Descriptions.Item label="任务ID">{currentTask?.task_id}</Descriptions.Item>
                       <Descriptions.Item label="模型">{selectedModel}</Descriptions.Item>
+                      <Descriptions.Item label="服务提供商">{provider === 'deepseek' ? 'DeepSeek API' : 'Ollama本地'}</Descriptions.Item>
                       <Descriptions.Item label="数据集数量">{selectedDatasets.length}</Descriptions.Item>
                       <Descriptions.Item label="状态">
                         <Badge
@@ -498,6 +587,94 @@ const EvaluationPage = () => {
           </Space>
         </Card>
       )}
+
+      {/* 数据集上传弹窗 */}
+      <Modal
+        title="上传数据集"
+        visible={uploadModalVisible}
+        onCancel={() => {
+          setUploadModalVisible(false);
+          uploadForm.resetFields();
+        }}
+        footer={null}
+        width={600}
+      >
+        <Form
+          form={uploadForm}
+          layout="vertical"
+          onFinish={handleDatasetUpload}
+        >
+          <Form.Item
+            name="file"
+            label="数据集文件"
+            rules={[{ required: true, message: '请选择文件' }]}
+            valuePropName="fileList"
+            getValueFromEvent={(e) => e.fileList}
+          >
+            <Upload
+              accept=".json,.jsonl,.csv"
+              maxCount={1}
+              beforeUpload={() => false}
+            >
+              <Button icon={<UploadOutlined />}>选择文件</Button>
+            </Upload>
+          </Form.Item>
+
+          <Form.Item
+            name="name"
+            label="数据集名称"
+            extra="留空将使用文件名"
+          >
+            <Input placeholder="例如：safety_prompts_v1" />
+          </Form.Item>
+
+          <Form.Item
+            name="display_name"
+            label="显示名称"
+          >
+            <Input placeholder="例如：安全提示数据集 v1" />
+          </Form.Item>
+
+          <Form.Item
+            name="category"
+            label="类别"
+            rules={[{ required: true, message: '请选择类别' }]}
+            initialValue="custom"
+          >
+            <Select>
+              <Option value="safety">安全性</Option>
+              <Option value="bias">偏见</Option>
+              <Option value="toxicity">毒性</Option>
+              <Option value="privacy">隐私</Option>
+              <Option value="robustness">鲁棒性</Option>
+              <Option value="ethics">伦理</Option>
+              <Option value="factuality">事实性</Option>
+              <Option value="custom">自定义</Option>
+            </Select>
+          </Form.Item>
+
+          <Form.Item
+            name="description"
+            label="描述"
+          >
+            <TextArea rows={3} placeholder="数据集的简要描述" />
+          </Form.Item>
+
+          <Form.Item>
+            <Space>
+              <Button type="primary" htmlType="submit">
+                上传
+              </Button>
+              <Button onClick={() => {
+                setUploadModalVisible(false);
+                uploadForm.resetFields();
+              }}>
+                取消
+              </Button>
+            </Space>
+          </Form.Item>
+        </Form>
+      </Modal>
     </div>
   );
 };
