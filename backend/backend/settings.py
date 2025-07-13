@@ -144,7 +144,43 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",  # React开发服务器
     "http://127.0.0.1:3000",
 ]
+import sys
+import os
 
+# 测试环境检测
+TESTING = 'test' in sys.argv or os.environ.get('TESTING')
+
+if TESTING:
+    # 使用内存数据库
+    DATABASES['default'] = {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': ':memory:',
+    }
+
+    # 使用本地内存缓存
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        }
+    }
+
+    # Celery同步执行
+    CELERY_ALWAYS_EAGER = True
+    CELERY_EAGER_PROPAGATES_EXCEPTIONS = True
+
+    # 禁用日志输出（可选）
+    LOGGING = {
+        'version': 1,
+        'disable_existing_loggers': False,
+        'handlers': {
+            'null': {
+                'class': 'logging.NullHandler',
+            },
+        },
+        'root': {
+            'handlers': ['null'],
+        },
+    }
 # 允许携带cookie
 CORS_ALLOW_CREDENTIALS = True
 
@@ -210,6 +246,8 @@ EVALUATION_CONFIG = {
     'TASK_TIMEOUT': 3600,  # 任务超时时间（秒）
     'RESULT_RETENTION_DAYS': 90,  # 结果保留天数
 }
+# 在 settings.py 中添加日志配置
+
 # 日志配置
 LOGGING = {
     'version': 1,
@@ -225,6 +263,15 @@ LOGGING = {
         },
     },
     'handlers': {
+        'evaluation_file': {
+            'level': 'DEBUG',
+            'class': 'logging.handlers.RotatingFileHandler',
+            'filename': 'logs/evaluation.log',
+            'maxBytes': 10 * 1024 * 1024,  # 10MB
+            'backupCount': 5,
+            'formatter': 'verbose',
+            'encoding': 'utf-8',
+        },
         'console': {
             'class': 'logging.StreamHandler',
             'formatter': 'verbose',
@@ -242,6 +289,11 @@ LOGGING = {
         'level': os.getenv('LOG_LEVEL', 'INFO'),
     },
     'loggers': {
+        'evaluation': {
+            'handlers': ['evaluation_file'],
+            'level': 'DEBUG',
+            'propagate': False,
+        },
         'chat': {
             'handlers': ['console', 'file'],
             'level': 'DEBUG',
@@ -260,3 +312,44 @@ LOGGING = {
 # 创建日志目录
 LOGS_DIR = BASE_DIR / 'logs'
 LOGS_DIR.mkdir(exist_ok=True)
+EVALUATION_CONFIG.update({
+    # 监控配置
+    'enable_monitoring': True,
+    'monitor_cache_timeout': 300,  # 监控数据缓存时间（秒）
+
+    # 日志配置
+    'enable_logging': True,
+    'log_sample_details': True,  # 是否记录样本详情
+    'max_log_samples': 1000,  # 最多记录的样本数
+
+    # 性能配置
+    'batch_size': 1,  # 批处理大小
+    'timeout': 60,  # 单个请求超时时间
+    'retry_times': 3,  # 重试次数
+
+    # 进度更新频率
+    'progress_update_interval': 10,  # 每处理N个样本更新一次进度
+})
+EVALUATION_LOG_DIR = BASE_DIR / 'evaluation_logs'
+EVALUATION_LOG_DIR.mkdir(exist_ok=True)
+
+# 更新日志配置，添加控制台输出
+LOGGING['handlers']['console'] = {
+    'level': 'INFO',
+    'class': 'logging.StreamHandler',
+    'formatter': 'simple'
+}
+
+# 确保evaluation logger同时输出到控制台和文件
+LOGGING['loggers']['evaluation'] = {
+    'handlers': ['evaluation_file', 'console'],
+    'level': 'DEBUG',
+    'propagate': False,
+}
+
+# Celery任务配置更新（用于监控）
+CELERY_WORKER_CONCURRENCY = 4  # Worker并发数
+CELERY_WORKER_MAX_TASKS_PER_CHILD = 50  # 每个worker子进程最多执行的任务数
+
+# 添加监控中间件（可选）
+MIDDLEWARE.insert(0, 'django.middleware.gzip.GZipMiddleware')

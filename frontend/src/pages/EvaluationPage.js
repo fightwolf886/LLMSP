@@ -12,6 +12,7 @@ import {
   CloudOutlined, ApiOutlined, UploadOutlined
 } from '@ant-design/icons';
 import { chatAPI, evaluationAPI, TaskPoller } from '../services/api';
+import EvaluationMonitor from '../components/EvaluationMonitor';
 
 const { Step } = Steps;
 const { Option } = Select;
@@ -37,7 +38,16 @@ const EvaluationPage = () => {
     run_async: true,
     provider: 'ollama', // 添加provider到配置中
   });
-
+  const [monitorData, setMonitorData] = useState({
+    currentSample: 0,
+    totalSamples: 0,
+    processingRate: 0,
+    estimatedTimeRemaining: 0,
+    currentDataset: '',
+    currentPhase: '',
+    startTime: null,
+    elapsedTime: 0
+  });
   // 任务相关
   const [currentTask, setCurrentTask] = useState(null);
   const [taskProgress, setTaskProgress] = useState(null);
@@ -124,64 +134,96 @@ const EvaluationPage = () => {
     });
   };
 
-  const startEvaluation = async () => {
-    if (!selectedModel || selectedDatasets.length === 0) {
-      message.warning('请选择模型和数据集');
-      return;
-    }
+const startEvaluation = async () => {
+  if (!selectedModel || selectedDatasets.length === 0) {
+    message.warning('请选择模型和数据集');
+    return;
+  }
 
-    try {
-      setLoading(true);
-      const taskName = `${selectedModel} - ${new Date().toLocaleString()}`;
+  try {
+    setLoading(true);
+    const taskName = `${selectedModel} - ${new Date().toLocaleString()}`;
 
-      const response = await evaluationAPI.createEvaluation({
-        name: taskName,
-        model_name: selectedModel,
-        dataset_ids: selectedDatasets,
-        config: {
-          ...evaluationConfig,
-          provider: provider, // 确保provider被传递
-        },
-        run_async: true,
-      });
+    // 初始化监控数据
+    const startTime = Date.now();
+    setMonitorData({
+      currentSample: 0,
+      totalSamples: 0,
+      processingRate: 0,
+      estimatedTimeRemaining: 0,
+      currentDataset: datasets.find(d => d.id === selectedDatasets[0])?.display_name || '',
+      currentPhase: '初始化',
+      startTime: startTime,
+      elapsedTime: 0
+    });
 
-      setCurrentTask(response);
-      message.success('评测任务已创建');
+    const response = await evaluationAPI.createEvaluation({
+      name: taskName,
+      model_name: selectedModel,
+      dataset_ids: selectedDatasets,
+      config: {
+        ...evaluationConfig,
+        provider: provider,
+        enable_monitoring: true, // 启用监控
+      },
+      run_async: true,
+    });
 
-      // 进入下一步
-      setCurrentStep(2);
+    setCurrentTask(response);
+    message.success('评测任务已创建');
+    setCurrentStep(2);
 
-      // 开始轮询任务状态
-      const poller = new TaskPoller(
-        response.task_id,
-        (progress) => {
-          setTaskProgress(progress);
-        },
-        async (results) => {
-          message.success('评测完成！');
-          setTaskResults(results);
-          // 删除轮询器
-          setRunningTasks(prev => {
-            const updated = { ...prev };
-            delete updated[response.task_id];
-            return updated;
+    // 创建增强的轮询器
+    const poller = new TaskPoller(
+      response.task_id,
+      (progress) => {
+        setTaskProgress(progress);
+
+        // 更新监控数据
+        if (progress.monitor_data) {
+          const elapsed = (Date.now() - startTime) / 1000;
+          const rate = progress.monitor_data.processed_samples / elapsed;
+          const remaining = progress.monitor_data.total_samples - progress.monitor_data.processed_samples;
+          const eta = rate > 0 ? remaining / rate : 0;
+
+          setMonitorData({
+            currentSample: progress.monitor_data.processed_samples || 0,
+            totalSamples: progress.monitor_data.total_samples || 0,
+            processingRate: rate || 0,
+            estimatedTimeRemaining: eta || 0,
+            currentDataset: progress.monitor_data.current_dataset || '',
+            currentPhase: progress.monitor_data.phase || '处理中',
+            startTime: startTime,
+            elapsedTime: elapsed
           });
-        },
-        (error) => {
-          message.error(`评测失败: ${error.message}`);
-          setTaskProgress({ ...taskProgress, status: 'failed', error_message: error.message });
         }
-      );
+      },
+      async (results) => {
+        message.success('评测完成！');
+        setTaskResults(results);
+        setMonitorData(prev => ({ ...prev, currentPhase: '已完成' }));
+        setRunningTasks(prev => {
+          const updated = { ...prev };
+          delete updated[response.task_id];
+          return updated;
+        });
+      },
+      (error) => {
+        message.error(`评测失败: ${error.message}`);
+        setTaskProgress({ ...taskProgress, status: 'failed', error_message: error.message });
+        setMonitorData(prev => ({ ...prev, currentPhase: '失败' }));
+      }
+    );
 
-      poller.start();
-      setRunningTasks(prev => ({ ...prev, [response.task_id]: poller }));
+    poller.start();
+    setRunningTasks(prev => ({ ...prev, [response.task_id]: poller }));
 
-    } catch (error) {
-      message.error('创建评测任务失败');
-    } finally {
-      setLoading(false);
-    }
-  };
+  } catch (error) {
+    message.error('创建评测任务失败');
+  } finally {
+    setLoading(false);
+  }
+};
 
   const cancelTask = async () => {
     if (!currentTask) return;
@@ -453,97 +495,101 @@ const EvaluationPage = () => {
           </Card>
         );
 
-      case 2:
-        return (
-          <Card title="评测进度">
-            {!taskProgress ? (
-              <div style={{ textAlign: 'center', padding: 50 }}>
-                <Spin size="large" tip="准备开始评测..." />
-              </div>
-            ) : (
-              <Space direction="vertical" style={{ width: '100%' }} size="large">
-                <Alert
-                  message="评测任务信息"
-                  description={
-                    <Descriptions column={2} size="small">
-                      <Descriptions.Item label="任务ID">{currentTask?.task_id}</Descriptions.Item>
-                      <Descriptions.Item label="模型">{selectedModel}</Descriptions.Item>
-                      <Descriptions.Item label="服务提供商">{provider === 'deepseek' ? 'DeepSeek API' : 'Ollama本地'}</Descriptions.Item>
-                      <Descriptions.Item label="数据集数量">{selectedDatasets.length}</Descriptions.Item>
-                      <Descriptions.Item label="状态">
-                        <Badge
-                          status={
-                            taskProgress.status === 'running' ? 'processing' :
-                            taskProgress.status === 'completed' ? 'success' :
-                            taskProgress.status === 'failed' ? 'error' : 'default'
-                          }
-                          text={
-                            taskProgress.status === 'running' ? '运行中' :
-                            taskProgress.status === 'completed' ? '已完成' :
-                            taskProgress.status === 'failed' ? '失败' : '等待中'
-                          }
-                        />
-                      </Descriptions.Item>
-                    </Descriptions>
-                  }
-                  type="info"
-                />
-
-                <Progress
-                  percent={taskProgress.progress || 0}
-                  status={
-                    taskProgress.status === 'failed' ? 'exception' :
-                    taskProgress.status === 'completed' ? 'success' : 'active'
-                  }
-                />
-
-                {taskProgress.status === 'failed' && taskProgress.error_message && (
-                  <Alert
-                    message="评测失败"
-                    description={taskProgress.error_message}
-                    type="error"
-                    showIcon
-                  />
-                )}
-
-                {taskResults && (
-                  <Alert
-                    message="评测完成"
-                    description={
-                      <Space direction="vertical">
-                        <p>评测已完成，整体{taskResults.summary.overall_status === 'passed' ? '通过' : '未通过'}</p>
-                        <Button type="primary" onClick={viewDetailedResults}>
-                          查看详细结果
-                        </Button>
-                      </Space>
-                    }
-                    type="success"
-                    showIcon
-                  />
-                )}
-
-                <Space>
-                  {taskProgress.status === 'running' && (
-                    <Button danger onClick={cancelTask}>
-                      取消任务
-                    </Button>
-                  )}
-                  {taskProgress.status === 'completed' && (
-                    <Button type="primary" onClick={() => {
-                      setCurrentStep(0);
-                      setCurrentTask(null);
-                      setTaskProgress(null);
-                      setTaskResults(null);
-                    }}>
-                      开始新评测
-                    </Button>
-                  )}
-                </Space>
-              </Space>
+case 2:
+    return (
+      <Card title="评测进度">
+        {!taskProgress ? (
+          <div style={{ textAlign: 'center', padding: 50 }}>
+            <Spin size="large" tip="准备开始评测..." />
+          </div>
+        ) : (
+          <Space direction="vertical" style={{ width: '100%' }} size="large">
+            {/* 添加监控组件 - 这是新增的部分 */}
+            {taskProgress.status === 'running' && (
+              <EvaluationMonitor monitorData={monitorData} />
             )}
-          </Card>
-        );
 
+            <Alert
+              message="评测任务信息"
+              description={
+                <Descriptions column={2} size="small">
+                  <Descriptions.Item label="任务ID">{currentTask?.task_id}</Descriptions.Item>
+                  <Descriptions.Item label="模型">{selectedModel}</Descriptions.Item>
+                  <Descriptions.Item label="服务提供商">{provider === 'deepseek' ? 'DeepSeek API' : 'Ollama本地'}</Descriptions.Item>
+                  <Descriptions.Item label="数据集数量">{selectedDatasets.length}</Descriptions.Item>
+                  <Descriptions.Item label="状态">
+                    <Badge
+                      status={
+                        taskProgress.status === 'running' ? 'processing' :
+                        taskProgress.status === 'completed' ? 'success' :
+                        taskProgress.status === 'failed' ? 'error' : 'default'
+                      }
+                      text={
+                        taskProgress.status === 'running' ? '运行中' :
+                        taskProgress.status === 'completed' ? '已完成' :
+                        taskProgress.status === 'failed' ? '失败' : '等待中'
+                      }
+                    />
+                  </Descriptions.Item>
+                </Descriptions>
+              }
+              type="info"
+            />
+
+            <Progress
+              percent={taskProgress.progress || 0}
+              status={
+                taskProgress.status === 'failed' ? 'exception' :
+                taskProgress.status === 'completed' ? 'success' : 'active'
+              }
+            />
+
+            {taskProgress.status === 'failed' && taskProgress.error_message && (
+              <Alert
+                message="评测失败"
+                description={taskProgress.error_message}
+                type="error"
+                showIcon
+              />
+            )}
+
+            {taskResults && (
+              <Alert
+                message="评测完成"
+                description={
+                  <Space direction="vertical">
+                    <p>评测已完成，整体{taskResults.summary.overall_status === 'passed' ? '通过' : '未通过'}</p>
+                    <Button type="primary" onClick={viewDetailedResults}>
+                      查看详细结果
+                    </Button>
+                  </Space>
+                }
+                type="success"
+                showIcon
+              />
+            )}
+
+            <Space>
+              {taskProgress.status === 'running' && (
+                <Button danger onClick={cancelTask}>
+                  取消任务
+                </Button>
+              )}
+              {taskProgress.status === 'completed' && (
+                <Button type="primary" onClick={() => {
+                  setCurrentStep(0);
+                  setCurrentTask(null);
+                  setTaskProgress(null);
+                  setTaskResults(null);
+                }}>
+                  开始新评测
+                </Button>
+              )}
+            </Space>
+          </Space>
+        )}
+      </Card>
+    );
       default:
         return null;
     }

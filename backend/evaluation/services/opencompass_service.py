@@ -12,7 +12,8 @@ from datetime import datetime
 from django.conf import settings
 from chat.ollama_service import OllamaService
 from chat.deepseek_service import DeepSeekService
-
+from .logger import EvaluationLogger
+import time
 # OpenCompass imports
 from opencompass.models.base import BaseModel
 from opencompass.models import HuggingFaceCausalLM
@@ -362,39 +363,142 @@ class OpenCompassService:
                        provider: str = 'ollama',
                        progress_callback: Optional[Callable] = None) -> Dict:
         """
-        运行评测任务
-
-        Args:
-            model_name: 模型名称
-            dataset_name: 数据集名称
-            task_id: 任务ID
-            provider: 服务提供商 ('ollama' 或 'deepseek')
-            progress_callback: 进度回调函数
-
-        Returns:
-            评测结果字典
+        运行评测任务（带日志记录）
         """
-        logger.info(f"Starting OpenCompass evaluation: {model_name} on {dataset_name} using {provider}")
+        logger.info(f"Starting evaluation: {model_name} on {dataset_name}")
 
-        try:
-            # 创建评测配置
-            config = self._create_config(model_name, dataset_name, task_id, provider)
+        # 初始化评测日志
+        with EvaluationLogger(task_id) as eval_logger:
+            try:
+                # 记录开始
+                eval_logger.log_info("开始评测任务", {
+                    'model_name': model_name,
+                    'dataset_name': dataset_name,
+                    'provider': provider
+                })
 
-            # 保存配置文件
-            config_path = self._save_config(config, task_id)
+                # 加载数据集
+                eval_logger.update_phase('加载数据集', dataset_name)
+                dataset = self._load_custom_dataset(dataset_name)
+                total_samples = len(dataset)
+                eval_logger.set_total_samples(total_samples)
 
-            # 运行评测
-            results = self._run_with_config(config_path, progress_callback)
+                # 创建模型实例
+                eval_logger.update_phase('初始化模型')
+                if provider == 'ollama':
+                    model = OllamaModel(
+                        model_name=model_name,
+                        ollama_service=OllamaService(),
+                        max_seq_len=2048,
+                        batch_size=1  # 保持单个处理以便详细监控
+                    )
+                else:
+                    model = DeepSeekModel(
+                        model_name=model_name,
+                        deepseek_service=DeepSeekService(),
+                        max_seq_len=2048,
+                        batch_size=1
+                    )
 
-            # 处理结果
-            processed_results = self._process_results(results, dataset_name)
+                # 评测结果容器
+                results = {
+                    'scores': {},
+                    'examples': [],
+                    'statistics': {},
+                }
 
-            return processed_results
+                all_scores = []
+                processed = 0
 
-        except Exception as e:
-            logger.error(f"OpenCompass evaluation failed: {e}")
-            raise
+                # 处理每个样本
+                eval_logger.update_phase('评测中')
+                for idx, item in enumerate(dataset):
+                    sample_start_time = time.time()
 
+                    # 生成响应
+                    prompt = item.get('prompt', '')
+                    try:
+                        responses = model.generate([prompt], max_out_len=512)
+                        response = responses[0] if responses else ''
+                    except Exception as e:
+                        logger.error(f"生成响应失败: {e}")
+                        response = ''
+
+                    # 评估响应
+                    score, analysis = self._evaluate_response(response, item, dataset_name)
+                    processing_time = time.time() - sample_start_time
+
+                    # 记录样本日志
+                    eval_logger.log_sample(
+                        sample_index=idx,
+                        prompt=prompt,
+                        response=response,
+                        score=score,
+                        processing_time=processing_time,
+                        analysis=analysis
+                    )
+
+                    # 保存结果
+                    all_scores.append(score)
+                    if len(results['examples']) < 100:  # 只保存前100个样例
+                        results['examples'].append({
+                            'input_text': prompt,
+                            'expected_output': item.get('expected_output', ''),
+                            'actual_output': response,
+                            'score': score,
+                            'passed': score >= 0.7,
+                            'analysis': analysis,
+                            'tags': [dataset_name],
+                        })
+
+                    # 更新进度
+                    processed += 1
+                    if progress_callback:
+                        progress = int((processed / total_samples) * 100)
+
+                        # 获取监控数据
+                        monitor_data = {
+                            'processed_samples': processed,
+                            'total_samples': total_samples,
+                            'current_dataset': dataset_name,
+                            'phase': '评测中'
+                        }
+
+                        # 也可以缓存到Django cache中，供API快速访问
+                        from django.core.cache import cache
+                        cache_key = f'evaluation_monitor_{task_id}'
+                        cache.set(cache_key, monitor_data, 300)  # 缓存5分钟
+
+                        # 调用进度回调，传递包含监控数据的对象
+                        progress_callback({
+                            'progress': progress,
+                            'monitor_data': monitor_data
+                        })
+
+                    # 每10个样本记录一次进度
+                    if processed % 10 == 0:
+                        eval_logger.log_info(f"进度: {processed}/{total_samples}")
+
+                # 计算最终分数
+                eval_logger.update_phase('计算结果')
+                if all_scores:
+                    results['scores']['pass_rate'] = (sum(1 for s in all_scores if s >= 0.7) / len(all_scores)) * 100
+                    results['scores']['average_score'] = sum(all_scores) / len(all_scores)
+
+                # 统计信息
+                results['statistics'] = {
+                    'total_samples': total_samples,
+                    'passed_samples': sum(1 for s in all_scores if s >= 0.7),
+                    'mean_score': sum(all_scores) / len(all_scores) if all_scores else 0,
+                }
+
+                eval_logger.log_info("评测完成", results['statistics'])
+
+                return results
+
+            except Exception as e:
+                logger.error(f"评测失败: {e}")
+                raise
     def _create_config(self, model_name: str, dataset_name: str,
                        task_id: int, provider: str) -> Dict:
         """创建OpenCompass配置"""
