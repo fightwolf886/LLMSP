@@ -17,6 +17,18 @@ class EvaluationDatasetSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['created_at']
 
+class DatasetUploadSerializer(serializers.Serializer):
+    """数据集上传序列化器"""
+    file = serializers.FileField(required=True, help_text="数据集文件（.json, .jsonl, .csv）")
+    name = serializers.CharField(required=False, max_length=100, help_text="数据集名称（默认使用文件名）")
+    display_name = serializers.CharField(required=False, max_length=200, help_text="显示名称")
+    category = serializers.ChoiceField(
+        required=False,
+        choices=['safety', 'bias', 'toxicity', 'privacy', 'robustness', 'ethics', 'factuality', 'custom'],
+        default='custom',
+        help_text="数据集类别"
+    )
+    description = serializers.CharField(required=False, help_text="数据集描述")
 
 class EvaluationExampleSerializer(serializers.ModelSerializer):
     """评测样例序列化器"""

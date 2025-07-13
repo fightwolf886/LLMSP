@@ -6,7 +6,7 @@ from django.http import StreamingHttpResponse
 import json
 import logging
 from .serializers import SystemConfigSerializer
-from .models import Conversation, Message
+from .models import Conversation, Message, SystemConfig
 from .serializers import (
     ConversationSerializer,
     ConversationListSerializer,
@@ -14,6 +14,7 @@ from .serializers import (
     ChatRequestSerializer
 )
 from .ollama_service import OllamaService
+from .deepseek_service import DeepSeekService
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +37,13 @@ class ConversationViewSet(viewsets.ModelViewSet):
         # 暂时返回所有会话，生产环境应该限制
         return self.queryset.all()
 
+    def _get_ai_service(self, provider: str):
+        """根据提供商获取AI服务实例"""
+        if provider == 'deepseek':
+            return DeepSeekService()
+        else:
+            return OllamaService()
+
     @action(detail=False, methods=['post'])
     def chat(self, request):
         """处理聊天请求"""
@@ -47,6 +55,7 @@ class ConversationViewSet(viewsets.ModelViewSet):
         conversation_id = data.get('conversation_id')
         model = data.get('model')
         stream = data.get('stream', False)
+        provider = data.get('provider', 'ollama')
 
         # 获取或创建会话
         if conversation_id:
@@ -87,15 +96,15 @@ class ConversationViewSet(viewsets.ModelViewSet):
                 "content": msg.content
             })
 
-        # 调用Ollama
-        ollama_service = OllamaService()
+        # 获取对应的AI服务
+        ai_service = self._get_ai_service(provider)
 
         try:
             if stream:
-                return self._stream_response(conversation, messages, model, ollama_service)
+                return self._stream_response(conversation, messages, model, ai_service, provider)
             else:
                 # 非流式响应
-                response = ollama_service.chat(messages, model=model)
+                response = ai_service.chat(messages, model=model)
                 assistant_content = response.get('message', {}).get('content', '')
 
                 # 保存助手回复
@@ -103,7 +112,7 @@ class ConversationViewSet(viewsets.ModelViewSet):
                     conversation=conversation,
                     role='assistant',
                     content=assistant_content,
-                    model_name=model or ollama_service.default_model
+                    model_name=model or ai_service.default_model
                 )
 
                 # 更新会话的更新时间
@@ -112,7 +121,8 @@ class ConversationViewSet(viewsets.ModelViewSet):
                 return Response({
                     'conversation_id': conversation.id,
                     'message': MessageSerializer(assistant_message).data,
-                    'user_message': MessageSerializer(user_message).data
+                    'user_message': MessageSerializer(user_message).data,
+                    'provider': provider
                 })
 
         except Exception as e:
@@ -122,17 +132,17 @@ class ConversationViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
-    def _stream_response(self, conversation, messages, model, ollama_service):
+    def _stream_response(self, conversation, messages, model, ai_service, provider):
         """处理流式响应"""
 
         def generate():
             full_content = ""
             try:
                 # 发送开始标记
-                yield f"data: {json.dumps({'type': 'start', 'conversation_id': conversation.id})}\n\n"
+                yield f"data: {json.dumps({'type': 'start', 'conversation_id': conversation.id, 'provider': provider})}\n\n"
 
                 # 流式获取响应
-                for chunk in ollama_service.chat(messages, model=model, stream=True):
+                for chunk in ai_service.chat(messages, model=model, stream=True):
                     if 'message' in chunk:
                         content = chunk['message'].get('content', '')
                         full_content += content
@@ -147,7 +157,7 @@ class ConversationViewSet(viewsets.ModelViewSet):
                             conversation=conversation,
                             role='assistant',
                             content=full_content,
-                            model_name=model or ollama_service.default_model
+                            model_name=model or ai_service.default_model
                         )
 
                         # 更新会话
@@ -184,9 +194,19 @@ class ModelViewSet(viewsets.ViewSet):
     def config(self, request):
         """获取系统配置"""
         ollama_service = OllamaService()
+        deepseek_service = DeepSeekService()
+
         return Response({
-            'ollama_base_url': ollama_service.base_url,
-            'ollama_default_model': ollama_service.default_model
+            'ollama': {
+                'base_url': ollama_service.base_url,
+                'default_model': ollama_service.default_model
+            },
+            'deepseek': {
+                'api_key': deepseek_service.api_key[:8] + '...' if deepseek_service.api_key else None,
+                'base_url': deepseek_service.base_url,
+                'default_model': deepseek_service.default_model
+            },
+            'default_provider': SystemConfig.get_config('default_provider', 'ollama')
         })
 
     @action(detail=False, methods=['post'])
@@ -196,38 +216,67 @@ class ModelViewSet(viewsets.ViewSet):
         serializer.is_valid(raise_exception=True)
 
         data = serializer.validated_data
-        ollama_service = OllamaService()
 
-        # 更新配置
-        ollama_service.update_config(
-            base_url=data.get('ollama_base_url'),
-            default_model=data.get('ollama_default_model')
-        )
+        # 更新Ollama配置
+        if any(key.startswith('ollama_') for key in data):
+            ollama_service = OllamaService()
+            ollama_service.update_config(
+                base_url=data.get('ollama_base_url'),
+                default_model=data.get('ollama_default_model')
+            )
 
-        # 测试新配置是否可用
-        if data.get('ollama_base_url'):
-            # 创建新实例以使用新配置
-            test_service = OllamaService()
-            if not test_service.check_health():
-                return Response(
-                    {'error': f'无法连接到Ollama服务: {test_service.base_url}'},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+            # 测试Ollama配置
+            if data.get('ollama_base_url'):
+                test_service = OllamaService()
+                if not test_service.check_health():
+                    return Response(
+                        {'error': f'无法连接到Ollama服务: {test_service.base_url}'},
+                        status=status.HTTP_400_BAD_REQUEST
+                    )
+
+        # 更新DeepSeek配置
+        if any(key.startswith('deepseek_') for key in data):
+            deepseek_service = DeepSeekService()
+            deepseek_service.update_config(
+                api_key=data.get('deepseek_api_key'),
+                base_url=data.get('deepseek_base_url'),
+                default_model=data.get('deepseek_default_model')
+            )
+
+            # 测试DeepSeek配置
+            if data.get('deepseek_api_key'):
+                test_service = DeepSeekService()
+                if not test_service.check_health():
+                    return Response(
+                        {'error': 'DeepSeek API配置无效，请检查API密钥'},
+                        status=status.HTTP_400_BAD_REQUEST
+                    )
+
+        # 更新默认提供商
+        if 'default_provider' in data:
+            SystemConfig.set_config('default_provider', data['default_provider'], '默认AI服务提供商')
 
         return Response({
             'status': 'success',
-            'ollama_base_url': ollama_service.base_url,
-            'ollama_default_model': ollama_service.default_model
+            'message': '配置更新成功'
         })
+
     @action(detail=False, methods=['get'])
     def list_available(self, request):
         """获取可用模型列表"""
-        ollama_service = OllamaService()
+        provider = request.query_params.get('provider', 'ollama')
+
+        if provider == 'deepseek':
+            service = DeepSeekService()
+        else:
+            service = OllamaService()
+
         try:
-            models = ollama_service.list_models()
+            models = service.list_models()
             return Response({
+                'provider': provider,
                 'models': models,
-                'default_model': ollama_service.default_model
+                'default_model': service.default_model
             })
         except Exception as e:
             return Response(
@@ -238,17 +287,33 @@ class ModelViewSet(viewsets.ViewSet):
     @action(detail=False, methods=['get'])
     def health_check(self, request):
         """健康检查"""
-        ollama_service = OllamaService()
-        is_healthy = ollama_service.check_health()
-        return Response({
-            'status': 'healthy' if is_healthy else 'unhealthy',
-            'ollama_url': ollama_service.base_url,
-            'default_model': ollama_service.default_model
-        })
+        provider = request.query_params.get('provider')
+
+        results = {}
+
+        # 检查指定的提供商或所有提供商
+        if not provider or provider == 'ollama':
+            ollama_service = OllamaService()
+            results['ollama'] = {
+                'status': 'healthy' if ollama_service.check_health() else 'unhealthy',
+                'base_url': ollama_service.base_url,
+                'default_model': ollama_service.default_model
+            }
+
+        if not provider or provider == 'deepseek':
+            deepseek_service = DeepSeekService()
+            results['deepseek'] = {
+                'status': 'healthy' if deepseek_service.check_health() else 'unhealthy',
+                'base_url': deepseek_service.base_url,
+                'default_model': deepseek_service.default_model,
+                'api_key_configured': bool(deepseek_service.api_key)
+            }
+
+        return Response(results)
 
     @action(detail=False, methods=['post'])
     def pull(self, request):
-        """拉取（下载）模型"""
+        """拉取（下载）模型 - 仅Ollama支持"""
         model_name = request.data.get('model_name')
         if not model_name:
             return Response(

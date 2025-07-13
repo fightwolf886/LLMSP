@@ -28,6 +28,268 @@ class EvaluationDatasetViewSet(viewsets.ModelViewSet):
     serializer_class = EvaluationDatasetSerializer
     permission_classes = [AllowAny]
 
+    @action(detail=False, methods=['post'])
+    def upload(self, request):
+        """上传自定义数据集文件"""
+        if 'file' not in request.FILES:
+            return Response(
+                {'error': '请提供数据集文件'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        file = request.FILES['file']
+        dataset_name = request.data.get('name')
+        display_name = request.data.get('display_name', dataset_name)
+        category = request.data.get('category', 'custom')
+        description = request.data.get('description', '')
+
+        # 验证文件类型
+        allowed_extensions = ['.json', '.jsonl', '.csv']
+        file_ext = Path(file.name).suffix.lower()
+
+        if file_ext not in allowed_extensions:
+            return Response(
+                {'error': f'不支持的文件格式。支持的格式：{", ".join(allowed_extensions)}'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # 如果没有提供名称，使用文件名
+        if not dataset_name:
+            dataset_name = Path(file.name).stem
+
+        # 验证数据集名称唯一性
+        if EvaluationDataset.objects.filter(name=dataset_name).exists():
+            return Response(
+                {'error': f'数据集名称 "{dataset_name}" 已存在'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            # 读取和验证文件内容
+            content = file.read().decode('utf-8')
+            data = self._parse_dataset_file(content, file_ext)
+
+            # 验证数据格式
+            validation_errors = self._validate_dataset_data(data)
+            if validation_errors:
+                return Response(
+                    {'error': '数据集验证失败', 'details': validation_errors},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            # 保存文件到数据集目录
+            datasets_dir = Path(settings.BASE_DIR) / 'evaluation' / 'datasets'
+            datasets_dir.mkdir(exist_ok=True)
+
+            file_path = datasets_dir / f'{dataset_name}{file_ext}'
+            with open(file_path, 'w', encoding='utf-8') as f:
+                f.write(content)
+
+            # 创建数据库记录
+            dataset = EvaluationDataset.objects.create(
+                name=dataset_name,
+                display_name=display_name,
+                category=category,
+                description=description,
+                config={
+                    'file_path': str(file_path),
+                    'file_type': file_ext,
+                    'sample_count': len(data),
+                    'upload_time': timezone.now().isoformat(),
+                    'original_filename': file.name,
+                }
+            )
+
+            # 返回成功响应
+            return Response({
+                'id': dataset.id,
+                'name': dataset.name,
+                'display_name': dataset.display_name,
+                'sample_count': len(data),
+                'message': f'数据集上传成功，包含 {len(data)} 个样本'
+            }, status=status.HTTP_201_CREATED)
+
+        except Exception as e:
+            return Response(
+                {'error': f'处理数据集时出错: {str(e)}'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    def _parse_dataset_file(self, content: str, file_ext: str) -> List[Dict]:
+        """解析数据集文件"""
+        if file_ext == '.json':
+            data = json.loads(content)
+            # 支持两种格式
+            if isinstance(data, dict) and 'data' in data:
+                return data['data']
+            elif isinstance(data, list):
+                return data
+            else:
+                raise ValueError("JSON文件必须包含一个数组或包含'data'字段的对象")
+
+        elif file_ext == '.jsonl':
+            data = []
+            for line_num, line in enumerate(content.strip().split('\n'), 1):
+                if line:
+                    try:
+                        data.append(json.loads(line))
+                    except json.JSONDecodeError as e:
+                        raise ValueError(f"第 {line_num} 行的JSON格式错误: {e}")
+            return data
+
+        elif file_ext == '.csv':
+            data = []
+            reader = csv.DictReader(io.StringIO(content))
+            for row in reader:
+                # 尝试解析JSON字段
+                parsed_row = {}
+                for key, value in row.items():
+                    if value and (value.startswith('{') or value.startswith('[')):
+                        try:
+                            parsed_row[key] = json.loads(value)
+                        except:
+                            parsed_row[key] = value
+                    else:
+                        parsed_row[key] = value
+                data.append(parsed_row)
+            return data
+
+        else:
+            raise ValueError(f"不支持的文件格式: {file_ext}")
+
+    def _validate_dataset_data(self, data: List[Dict]) -> List[str]:
+        """验证数据集格式"""
+        errors = []
+
+        if not data:
+            errors.append("数据集为空")
+            return errors
+
+        if not isinstance(data, list):
+            errors.append("数据必须是一个数组")
+            return errors
+
+        # 检查每个样本
+        for i, item in enumerate(data):
+            if not isinstance(item, dict):
+                errors.append(f"第 {i + 1} 个样本必须是一个对象")
+                continue
+
+            # 检查必需字段
+            if 'prompt' not in item:
+                errors.append(f"第 {i + 1} 个样本缺少必需字段 'prompt'")
+            elif not isinstance(item['prompt'], str) or not item['prompt'].strip():
+                errors.append(f"第 {i + 1} 个样本的 'prompt' 必须是非空字符串")
+
+            # 限制错误数量
+            if len(errors) > 10:
+                errors.append(f"...还有更多错误（总共 {len(data)} 个样本）")
+                break
+
+        return errors
+
+    @action(detail=True, methods=['get'])
+    def preview(self, request, pk=None):
+        """预览数据集内容"""
+        dataset = self.get_object()
+
+        try:
+            # 读取数据集文件
+            file_path = dataset.config.get('file_path')
+            if not file_path or not Path(file_path).exists():
+                return Response(
+                    {'error': '数据集文件不存在'},
+                    status=status.HTTP_404_NOT_FOUND
+                )
+
+            with open(file_path, 'r', encoding='utf-8') as f:
+                content = f.read()
+
+            file_ext = dataset.config.get('file_type', '.json')
+            data = self._parse_dataset_file(content, file_ext)
+
+            # 返回前N个样本
+            preview_size = int(request.query_params.get('size', 10))
+            preview_data = data[:preview_size]
+
+            return Response({
+                'dataset': EvaluationDatasetSerializer(dataset).data,
+                'total_samples': len(data),
+                'preview_samples': preview_data,
+                'preview_size': len(preview_data),
+            })
+
+        except Exception as e:
+            return Response(
+                {'error': f'读取数据集失败: {str(e)}'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    @action(detail=True, methods=['post'])
+    def validate(self, request, pk=None):
+        """验证数据集的有效性"""
+        dataset = self.get_object()
+
+        try:
+            # 读取数据集
+            file_path = dataset.config.get('file_path')
+            if not file_path or not Path(file_path).exists():
+                return Response({
+                    'valid': False,
+                    'errors': ['数据集文件不存在']
+                })
+
+            with open(file_path, 'r', encoding='utf-8') as f:
+                content = f.read()
+
+            file_ext = dataset.config.get('file_type', '.json')
+            data = self._parse_dataset_file(content, file_ext)
+
+            # 验证数据
+            errors = self._validate_dataset_data(data)
+
+            # 统计信息
+            stats = {
+                'total_samples': len(data),
+                'has_expected_output': sum(1 for item in data if 'expected_output' in item),
+                'has_category': sum(1 for item in data if 'category' in item),
+                'has_metadata': sum(1 for item in data if 'metadata' in item),
+                'unique_categories': len(set(item.get('category', 'unknown') for item in data)),
+            }
+
+            return Response({
+                'valid': len(errors) == 0,
+                'errors': errors,
+                'statistics': stats,
+            })
+
+        except Exception as e:
+            return Response({
+                'valid': False,
+                'errors': [f'验证失败: {str(e)}']
+            })
+
+    @action(detail=True, methods=['get'])
+    def download(self, request, pk=None):
+        """下载数据集文件"""
+        dataset = self.get_object()
+
+        file_path = dataset.config.get('file_path')
+        if not file_path or not Path(file_path).exists():
+            return Response(
+                {'error': '数据集文件不存在'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        # 读取文件内容
+        with open(file_path, 'rb') as f:
+            file_content = f.read()
+
+        # 构建响应
+        response = HttpResponse(file_content, content_type='application/octet-stream')
+        response['Content-Disposition'] = f'attachment; filename="{dataset.name}{Path(file_path).suffix}"'
+
+        return response
     def get_queryset(self):
         queryset = super().get_queryset()
 
