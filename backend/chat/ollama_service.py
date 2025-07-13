@@ -4,7 +4,7 @@ import re
 from typing import Dict, List, Generator, Optional
 from django.conf import settings
 import logging
-
+from django.core.cache import cache
 logger = logging.getLogger(__name__)
 
 
@@ -12,16 +12,63 @@ class OllamaService:
     """Ollama服务封装类"""
 
     def __init__(self):
-        self.base_url = getattr(settings, 'OLLAMA_BASE_URL', 'http://localhost:11434')
-        self.default_model = getattr(settings, 'OLLAMA_DEFAULT_MODEL', 'llama2')
+        self.base_url = self._get_ollama_url()
+        self.default_model = self._get_default_model()
         self.timeout = 300  # 5分钟超时
 
+    def _get_default_model(self):
+        """获取默认模型"""
+        # 先从缓存获取
+        model = cache.get('ollama_default_model')
+        if model:
+            return model
+
+        # 从数据库获取
+        from .models import SystemConfig
+        model = SystemConfig.get_config(
+            'ollama_default_model',
+            getattr(settings, 'OLLAMA_DEFAULT_MODEL', 'llama2')
+        )
+
+        # 缓存5分钟
+        cache.set('ollama_default_model', model, 300)
+        return model
+    def _get_ollama_url(self):
+        """获取Ollama服务地址"""
+        # 先从缓存获取
+        url = cache.get('ollama_base_url')
+        if url:
+            return url
+
+        # 从数据库获取
+        from .models import SystemConfig
+        url = SystemConfig.get_config(
+            'ollama_base_url',
+            getattr(settings, 'OLLAMA_BASE_URL', 'http://localhost:11434')
+        )
+
+        # 缓存5分钟
+        cache.set('ollama_base_url', url, 300)
+        return url
     def _clean_deepseek_response(self, content: str) -> str:
         """清理DeepSeek R1模型的特殊输出格式"""
         # 移除<think>标签及其内容
         cleaned = re.sub(r'<think>.*?</think>\s*', '', content, flags=re.DOTALL)
         return cleaned.strip()
 
+    def update_config(self, base_url=None, default_model=None):
+        """更新配置并清除缓存"""
+        from .models import SystemConfig
+
+        if base_url:
+            SystemConfig.set_config('ollama_base_url', base_url, 'Ollama服务地址')
+            cache.delete('ollama_base_url')
+            self.base_url = base_url
+
+        if default_model:
+            SystemConfig.set_config('ollama_default_model', default_model, '默认模型')
+            cache.delete('ollama_default_model')
+            self.default_model = default_model
     def chat(self, messages: List[Dict], model: Optional[str] = None, stream: bool = False) -> Dict:
         """
         普通聊天接口

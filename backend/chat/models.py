@@ -46,3 +46,36 @@ class Message(models.Model):
 
     def __str__(self):
         return f"{self.get_role_display()}: {self.content[:50]}..."
+
+class SystemConfig(models.Model):
+    """系统配置模型"""
+    key = models.CharField(max_length=100, unique=True, verbose_name='配置键')
+    value = models.TextField(verbose_name='配置值')
+    description = models.CharField(max_length=200, blank=True, verbose_name='描述')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = '系统配置'
+        verbose_name_plural = '系统配置'
+
+    def __str__(self):
+        return f"{self.key}: {self.value}"
+
+    @classmethod
+    def get_config(cls, key, default=None):
+        """获取配置值"""
+        try:
+            config = cls.objects.get(key=key)
+            return config.value
+        except cls.DoesNotExist:
+            return default
+
+    @classmethod
+    def set_config(cls, key, value, description=''):
+        """设置配置值"""
+        config, created = cls.objects.update_or_create(
+            key=key,
+            defaults={'value': value, 'description': description}
+        )
+        return config
