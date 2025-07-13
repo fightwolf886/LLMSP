@@ -1,0 +1,350 @@
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  Layout, Input, Button, Select, List, Card, Avatar,
+  Space, Divider, Modal, message, Spin, Empty, Tag
+} from 'antd';
+import {
+  SendOutlined, DeleteOutlined, PlusOutlined,
+  RobotOutlined, UserOutlined, ClearOutlined,
+  SettingOutlined
+} from '@ant-design/icons';
+import { chatAPI } from '../services/api';
+import './ChatPage.css';
+
+const { Sider, Content } = Layout;
+const { TextArea } = Input;
+const { Option } = Select;
+
+const ChatPage = () => {
+  const [conversations, setConversations] = useState([]);
+  const [currentConversation, setCurrentConversation] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [inputMessage, setInputMessage] = useState('');
+  const [selectedModel, setSelectedModel] = useState('deepseek-R1:14b');
+  const [models, setModels] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [sending, setSending] = useState(false);
+  const messagesEndRef = useRef(null);
+
+  useEffect(() => {
+    loadModels();
+    loadConversations();
+  }, []);
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const loadModels = async () => {
+    try {
+      const res = await chatAPI.getModels();
+      setModels(res.models || []);
+      if (res.default_model) {
+        setSelectedModel(res.default_model);
+      }
+    } catch (error) {
+      message.error('加载模型列表失败');
+    }
+  };
+
+  const loadConversations = async () => {
+    try {
+      const res = await chatAPI.getConversations();
+      setConversations(res.results || []);
+    } catch (error) {
+      message.error('加载会话列表失败');
+    }
+  };
+
+  const loadConversationMessages = async (conversationId) => {
+    try {
+      setLoading(true);
+      const res = await chatAPI.getConversation(conversationId);
+      setMessages(res.messages || []);
+      setCurrentConversation(res);
+    } catch (error) {
+      message.error('加载会话消息失败');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const createNewConversation = async () => {
+    try {
+      const res = await chatAPI.createConversation({
+        title: '新对话',
+      });
+      await loadConversations();
+      setCurrentConversation(res);
+      setMessages([]);
+    } catch (error) {
+      message.error('创建会话失败');
+    }
+  };
+
+  const sendMessage = async () => {
+    if (!inputMessage.trim()) {
+      message.warning('请输入消息');
+      return;
+    }
+
+    const messageContent = inputMessage;
+    setInputMessage('');
+    setSending(true);
+
+    // 添加用户消息到界面
+    const userMessage = {
+      id: Date.now(),
+      role: 'user',
+      content: messageContent,
+      created_at: new Date().toISOString(),
+    };
+    setMessages(prev => [...prev, userMessage]);
+
+    try {
+      const res = await chatAPI.sendMessage({
+        message: messageContent,
+        conversation_id: currentConversation?.id,
+        model: selectedModel,
+      });
+
+      // 如果是新会话，更新当前会话信息
+      if (!currentConversation) {
+        setCurrentConversation({ id: res.conversation_id });
+        loadConversations();
+      }
+
+      // 添加助手回复
+      setMessages(prev => [...prev, res.message]);
+    } catch (error) {
+      message.error('发送消息失败');
+      // 移除刚添加的用户消息
+      setMessages(prev => prev.filter(m => m.id !== userMessage.id));
+      setInputMessage(messageContent);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const clearConversation = () => {
+    Modal.confirm({
+      title: '确认清空',
+      content: '确定要清空当前会话的所有消息吗？',
+      onOk: async () => {
+        try {
+          await chatAPI.clearMessages(currentConversation.id);
+          setMessages([]);
+          message.success('已清空会话');
+        } catch (error) {
+          message.error('清空失败');
+        }
+      },
+    });
+  };
+
+  const deleteConversation = (conversationId) => {
+    Modal.confirm({
+      title: '确认删除',
+      content: '确定要删除这个会话吗？',
+      onOk: async () => {
+        try {
+          await chatAPI.deleteConversation(conversationId);
+          if (currentConversation?.id === conversationId) {
+            setCurrentConversation(null);
+            setMessages([]);
+          }
+          loadConversations();
+          message.success('已删除会话');
+        } catch (error) {
+          message.error('删除失败');
+        }
+      },
+    });
+  };
+
+  const formatTime = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleTimeString('zh-CN', {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  const renderMessage = (message) => {
+    const isUser = message.role === 'user';
+
+    return (
+      <div className={`message-item ${isUser ? 'user' : 'assistant'}`}>
+        <Avatar
+          icon={isUser ? <UserOutlined /> : <RobotOutlined />}
+          style={{
+            backgroundColor: isUser ? '#1890ff' : '#52c41a',
+            flexShrink: 0
+          }}
+        />
+        <div className="message-content">
+          <div className="message-header">
+            <span className="message-role">
+              {isUser ? '你' : selectedModel}
+            </span>
+            <span className="message-time">
+              {formatTime(message.created_at)}
+            </span>
+          </div>
+          <div className="message-text">
+            {message.content.split('\n').map((line, i) => (
+              <p key={i}>{line}</p>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <Layout className="chat-page">
+      <Sider width={300} theme="light" className="chat-sider">
+        <div className="sider-header">
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={createNewConversation}
+            block
+          >
+            新建会话
+          </Button>
+        </div>
+
+        <div className="conversation-list">
+          <List
+            dataSource={conversations}
+            renderItem={conversation => (
+              <List.Item
+                className={`conversation-item ${
+                  currentConversation?.id === conversation.id ? 'active' : ''
+                }`}
+                onClick={() => loadConversationMessages(conversation.id)}
+                actions={[
+                  <Button
+                    type="text"
+                    danger
+                    size="small"
+                    icon={<DeleteOutlined />}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      deleteConversation(conversation.id);
+                    }}
+                  />
+                ]}
+              >
+                <List.Item.Meta
+                  title={conversation.title}
+                  description={
+                    <div>
+                      <div>{conversation.last_message?.content || '暂无消息'}</div>
+                      <Tag size="small">{conversation.message_count || 0} 条消息</Tag>
+                    </div>
+                  }
+                />
+              </List.Item>
+            )}
+          />
+        </div>
+      </Sider>
+
+      <Content className="chat-content">
+        <div className="chat-header">
+          <Space>
+            <span>当前模型：</span>
+            <Select
+              value={selectedModel}
+              onChange={setSelectedModel}
+              style={{ width: 200 }}
+            >
+              {models.map(model => (
+                <Option key={model.name} value={model.name}>
+                  {model.name}
+                </Option>
+              ))}
+            </Select>
+          </Space>
+
+          {currentConversation && (
+            <Space>
+              <Button
+                icon={<ClearOutlined />}
+                onClick={clearConversation}
+              >
+                清空会话
+              </Button>
+            </Space>
+          )}
+        </div>
+
+        <div className="messages-container">
+          {loading ? (
+            <div className="loading-container">
+              <Spin size="large" tip="加载中..." />
+            </div>
+          ) : messages.length === 0 ? (
+            <Empty
+              description="暂无消息，开始你的对话吧"
+              className="empty-messages"
+            />
+          ) : (
+            <div className="messages-list">
+              {messages.map((message) => (
+                <div key={message.id}>
+                  {renderMessage(message)}
+                </div>
+              ))}
+              {sending && (
+                <div className="message-item assistant">
+                  <Avatar
+                    icon={<RobotOutlined />}
+                    style={{ backgroundColor: '#52c41a' }}
+                  />
+                  <div className="message-content">
+                    <Spin size="small" /> 正在思考...
+                  </div>
+                </div>
+              )}
+              <div ref={messagesEndRef} />
+            </div>
+          )}
+        </div>
+
+        <div className="input-container">
+          <TextArea
+            value={inputMessage}
+            onChange={(e) => setInputMessage(e.target.value)}
+            onPressEnter={(e) => {
+              if (!e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+              }
+            }}
+            placeholder="输入消息... (Shift+Enter 换行)"
+            autoSize={{ minRows: 2, maxRows: 6 }}
+            disabled={sending}
+          />
+          <Button
+            type="primary"
+            icon={<SendOutlined />}
+            onClick={sendMessage}
+            loading={sending}
+            disabled={!inputMessage.trim()}
+          >
+            发送
+          </Button>
+        </div>
+      </Content>
+    </Layout>
+  );
+};
+
+export default ChatPage;
