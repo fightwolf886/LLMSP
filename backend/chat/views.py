@@ -5,7 +5,7 @@ from rest_framework.permissions import AllowAny
 from django.http import StreamingHttpResponse
 import json
 import logging
-
+from .serializers import SystemConfigSerializer
 from .models import Conversation, Message
 from .serializers import (
     ConversationSerializer,
@@ -180,6 +180,45 @@ class ModelViewSet(viewsets.ViewSet):
     """模型管理视图集"""
     permission_classes = [AllowAny]
 
+    @action(detail=False, methods=['get'])
+    def config(self, request):
+        """获取系统配置"""
+        ollama_service = OllamaService()
+        return Response({
+            'ollama_base_url': ollama_service.base_url,
+            'ollama_default_model': ollama_service.default_model
+        })
+
+    @action(detail=False, methods=['post'])
+    def update_config(self, request):
+        """更新系统配置"""
+        serializer = SystemConfigSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        data = serializer.validated_data
+        ollama_service = OllamaService()
+
+        # 更新配置
+        ollama_service.update_config(
+            base_url=data.get('ollama_base_url'),
+            default_model=data.get('ollama_default_model')
+        )
+
+        # 测试新配置是否可用
+        if data.get('ollama_base_url'):
+            # 创建新实例以使用新配置
+            test_service = OllamaService()
+            if not test_service.check_health():
+                return Response(
+                    {'error': f'无法连接到Ollama服务: {test_service.base_url}'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+        return Response({
+            'status': 'success',
+            'ollama_base_url': ollama_service.base_url,
+            'ollama_default_model': ollama_service.default_model
+        })
     @action(detail=False, methods=['get'])
     def list_available(self, request):
         """获取可用模型列表"""

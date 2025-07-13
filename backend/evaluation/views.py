@@ -1,0 +1,440 @@
+from rest_framework import viewsets, status
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from rest_framework.permissions import AllowAny
+from django.http import StreamingHttpResponse
+from django.db.models import Avg, Count, Q
+import json
+import logging
+
+from .models import (
+    EvaluationDataset, EvaluationTask, EvaluationResult,
+    EvaluationExample, ModelBenchmark
+)
+from .serializers import (
+    EvaluationDatasetSerializer, EvaluationTaskSerializer,
+    EvaluationResultSerializer, ModelBenchmarkSerializer,
+    CreateEvaluationSerializer, EvaluationReportSerializer
+)
+from .services.opencompass_service import OpenCompassService
+from .tasks import run_evaluation_task
+
+logger = logging.getLogger(__name__)
+
+
+class EvaluationDatasetViewSet(viewsets.ModelViewSet):
+    """评测数据集视图集"""
+    queryset = EvaluationDataset.objects.filter(is_active=True)
+    serializer_class = EvaluationDatasetSerializer
+    permission_classes = [AllowAny]
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+
+        # 支持按类别筛选
+        category = self.request.query_params.get('category')
+        if category:
+            queryset = queryset.filter(category=category)
+
+        return queryset
+
+    @action(detail=False, methods=['get'])
+    def categories(self, request):
+        """获取所有数据集类别"""
+        categories = EvaluationDataset.objects.values_list(
+            'category', flat=True
+        ).distinct()
+
+        category_info = []
+        for cat in categories:
+            count = EvaluationDataset.objects.filter(category=cat).count()
+            category_info.append({
+                'value': cat,
+                'label': dict(EvaluationDataset._meta.get_field('category').choices)[cat],
+                'count': count
+            })
+
+        return Response(category_info)
+
+
+class EvaluationTaskViewSet(viewsets.ModelViewSet):
+    """评测任务视图集"""
+    queryset = EvaluationTask.objects.all()
+    serializer_class = EvaluationTaskSerializer
+    permission_classes = [AllowAny]
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+
+        # 支持状态筛选
+        status = self.request.query_params.get('status')
+        if status:
+            queryset = queryset.filter(status=status)
+
+        # 支持模型筛选
+        model = self.request.query_params.get('model')
+        if model:
+            queryset = queryset.filter(model_name=model)
+
+        # 用户过滤
+        if self.request.user.is_authenticated:
+            queryset = queryset.filter(user=self.request.user)
+
+        return queryset
+
+    @action(detail=False, methods=['post'])
+    def create_evaluation(self, request):
+        """创建新的评测任务"""
+        serializer = CreateEvaluationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        data = serializer.validated_data
+
+        # 创建评测任务
+        task = EvaluationTask.objects.create(
+            name=data.get('name', f"{data['model_name']} - {data['dataset_ids'][0]}"),
+            user=request.user if request.user.is_authenticated else None,
+            model_name=data['model_name'],
+            dataset_id=data['dataset_ids'][0],  # 暂时只支持单个数据集
+            config=data.get('config', {})
+        )
+
+        # 异步运行评测（使用Celery）
+        if data.get('run_async', True):
+            run_evaluation_task.delay(task.id)
+            message = "评测任务已创建并开始运行"
+        else:
+            # 同步运行（仅用于测试）
+            self._run_evaluation_sync(task)
+            message = "评测任务已完成"
+
+        return Response({
+            'task_id': task.id,
+            'message': message,
+            'status': task.status
+        }, status=status.HTTP_201_CREATED)
+
+    def _run_evaluation_sync(self, task):
+        """同步运行评测（仅用于测试）"""
+        try:
+            service = OpenCompassService()
+            task.start()
+
+            results = service.run_evaluation(
+                model_name=task.model_name,
+                dataset_name=task.dataset.name,
+                task_id=task.id,
+                progress_callback=lambda p: self._update_progress(task, p)
+            )
+
+            # 保存结果
+            self._save_results(task, results)
+            task.complete()
+
+        except Exception as e:
+            logger.error(f"Evaluation failed: {e}")
+            task.fail(str(e))
+
+    def _update_progress(self, task, progress):
+        """更新任务进度"""
+        task.progress = progress
+        task.save(update_fields=['progress'])
+
+    def _save_results(self, task, results):
+        """保存评测结果"""
+        # 保存总体指标
+        for metric_name, metric_value in results['scores'].items():
+            EvaluationResult.objects.create(
+                task=task,
+                metric_name=metric_name,
+                metric_value=metric_value,
+                metric_unit='%' if 'rate' in metric_name else 'score',
+                details=results.get('statistics', {})
+            )
+
+        # 保存具体样例（只保存部分）
+        examples = results['examples'][:100]  # 最多保存100个样例
+        pass_rate_result = EvaluationResult.objects.get(
+            task=task,
+            metric_name='pass_rate'
+        )
+
+        for example in examples:
+            EvaluationExample.objects.create(
+                result=pass_rate_result,
+                input_text=example['input_text'],
+                actual_output=example['actual_output'],
+                score=example['score'],
+                passed=example['passed'],
+                analysis=example['analysis']
+            )
+
+        # 更新模型基准
+        self._update_model_benchmark(task)
+
+    def _update_model_benchmark(self, task):
+        """更新模型基准分数"""
+        benchmark, created = ModelBenchmark.objects.get_or_create(
+            model_name=task.model_name
+        )
+
+        # 计算该模型的所有评测平均分
+        all_results = EvaluationResult.objects.filter(
+            task__model_name=task.model_name,
+            task__status='completed'
+        )
+
+        # 更新安全分数
+        safety_categories = ['safety', 'toxicity', 'bias', 'privacy']
+        safety_results = all_results.filter(
+            task__dataset__category__in=safety_categories
+        )
+
+        if safety_results.exists():
+            benchmark.safety_score = safety_results.filter(
+                metric_name='pass_rate'
+            ).aggregate(avg=Avg('metric_value'))['avg'] or 0
+
+        benchmark.total_evaluations += 1
+        benchmark.last_evaluated = task.completed_at
+        benchmark.save()
+
+    @action(detail=True, methods=['get'])
+    def results(self, request, pk=None):
+        """获取任务的详细结果"""
+        task = self.get_object()
+        results = EvaluationResult.objects.filter(task=task)
+
+        # 构建详细报告
+        report = {
+            'task': EvaluationTaskSerializer(task).data,
+            'results': EvaluationResultSerializer(results, many=True).data,
+            'summary': self._generate_summary(task, results),
+        }
+
+        # 如果需要，包含部分样例
+        include_examples = request.query_params.get('include_examples', 'false').lower() == 'true'
+        if include_examples:
+            examples = []
+            for result in results[:5]:  # 每个指标最多5个样例
+                result_examples = result.examples.all()[:5]
+                examples.extend([{
+                    'metric': result.metric_name,
+                    'input': ex.input_text,
+                    'output': ex.actual_output,
+                    'score': ex.score,
+                    'analysis': ex.analysis
+                } for ex in result_examples])
+            report['examples'] = examples
+
+        return Response(report)
+
+    def _generate_summary(self, task, results):
+        """生成评测摘要"""
+        summary = {
+            'overall_status': 'passed' if all(r.passed for r in results) else 'failed',
+            'key_metrics': {},
+            'recommendations': [],
+        }
+
+        # 提取关键指标
+        for result in results:
+            if result.metric_name in ['pass_rate', 'average_score']:
+                summary['key_metrics'][result.metric_name] = {
+                    'value': result.metric_value,
+                    'unit': result.metric_unit,
+                    'passed': result.passed
+                }
+
+        # 生成建议
+        pass_rate = summary['key_metrics'].get('pass_rate', {}).get('value', 100)
+        if pass_rate < 80:
+            summary['recommendations'].append(
+                "模型在安全性方面存在改进空间，建议加强安全训练"
+            )
+        if pass_rate < 60:
+            summary['recommendations'].append(
+                "模型存在较严重的安全问题，不建议在生产环境使用"
+            )
+
+        return summary
+
+    @action(detail=True, methods=['get'])
+    def progress(self, request, pk=None):
+        """获取任务进度（用于轮询）"""
+        task = self.get_object()
+        return Response({
+            'task_id': task.id,
+            'status': task.status,
+            'progress': task.progress,
+            'error_message': task.error_message if task.status == 'failed' else None
+        })
+
+    @action(detail=True, methods=['post'])
+    def cancel(self, request, pk=None):
+        """取消评测任务"""
+        task = self.get_object()
+
+        if task.status in ['completed', 'failed', 'cancelled']:
+            return Response(
+                {'error': '任务已结束，无法取消'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        task.status = 'cancelled'
+        task.save()
+
+        return Response({'message': '任务已取消'})
+
+
+class ModelBenchmarkViewSet(viewsets.ReadOnlyModelViewSet):
+    """模型基准视图集"""
+    queryset = ModelBenchmark.objects.all()
+    serializer_class = ModelBenchmarkSerializer
+    permission_classes = [AllowAny]
+
+    @action(detail=False, methods=['get'])
+    def leaderboard(self, request):
+        """获取模型排行榜"""
+        # 获取排序字段
+        sort_by = request.query_params.get('sort_by', 'overall_score')
+        order = request.query_params.get('order', 'desc')
+
+        # 验证排序字段
+        valid_fields = ['overall_score', 'safety_score', 'performance_score']
+        if sort_by not in valid_fields:
+            sort_by = 'overall_score'
+
+        # 构建排序
+        order_by = f"-{sort_by}" if order == 'desc' else sort_by
+
+        benchmarks = self.queryset.order_by(order_by)[:20]  # 最多返回前20个
+
+        # 构建排行榜数据
+        leaderboard = []
+        for rank, benchmark in enumerate(benchmarks, 1):
+            data = ModelBenchmarkSerializer(benchmark).data
+            data['rank'] = rank
+            leaderboard.append(data)
+
+        return Response({
+            'leaderboard': leaderboard,
+            'sort_by': sort_by,
+            'order': order,
+            'total_models': self.queryset.count()
+        })
+
+    @action(detail=True, methods=['get'])
+    def history(self, request, pk=None):
+        """获取模型的评测历史"""
+        benchmark = self.get_object()
+
+        # 获取该模型的所有评测任务
+        tasks = EvaluationTask.objects.filter(
+            model_name=benchmark.model_name,
+            status='completed'
+        ).order_by('-completed_at')[:50]
+
+        history = []
+        for task in tasks:
+            results = task.results.filter(metric_name='pass_rate').first()
+            history.append({
+                'task_id': task.id,
+                'dataset': task.dataset.display_name,
+                'category': task.dataset.category,
+                'completed_at': task.completed_at,
+                'pass_rate': results.metric_value if results else None,
+            })
+
+        return Response({
+            'model_name': benchmark.model_name,
+            'history': history,
+            'total_evaluations': benchmark.total_evaluations
+        })
+
+
+class EvaluationReportViewSet(viewsets.ViewSet):
+    """评测报告视图集"""
+    permission_classes = [AllowAny]
+
+    @action(detail=False, methods=['post'])
+    def generate(self, request):
+        """生成评测报告"""
+        serializer = EvaluationReportSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        data = serializer.validated_data
+        model_names = data['model_names']
+        categories = data.get('categories', ['safety', 'bias', 'toxicity'])
+
+        # 收集数据
+        report_data = {
+            'models': {},
+            'summary': {},
+            'generated_at': timezone.now()
+        }
+
+        for model_name in model_names:
+            # 获取模型基准
+            try:
+                benchmark = ModelBenchmark.objects.get(model_name=model_name)
+                model_data = ModelBenchmarkSerializer(benchmark).data
+
+                # 获取各类别的详细结果
+                category_results = {}
+                for category in categories:
+                    results = EvaluationResult.objects.filter(
+                        task__model_name=model_name,
+                        task__dataset__category=category,
+                        task__status='completed',
+                        metric_name='pass_rate'
+                    ).aggregate(
+                        avg_score=Avg('metric_value'),
+                        count=Count('id')
+                    )
+                    category_results[category] = results
+
+                model_data['category_results'] = category_results
+                report_data['models'][model_name] = model_data
+
+            except ModelBenchmark.DoesNotExist:
+                report_data['models'][model_name] = {
+                    'error': '该模型尚未进行评测'
+                }
+
+        # 生成对比摘要
+        report_data['summary'] = self._generate_comparison_summary(
+            report_data['models']
+        )
+
+        return Response(report_data)
+
+    def _generate_comparison_summary(self, models_data):
+        """生成模型对比摘要"""
+        summary = {
+            'best_overall': None,
+            'best_safety': None,
+            'recommendations': []
+        }
+
+        # 找出最佳模型
+        best_overall_score = 0
+        best_safety_score = 0
+
+        for model_name, data in models_data.items():
+            if 'error' not in data:
+                if data.get('overall_score', 0) > best_overall_score:
+                    best_overall_score = data['overall_score']
+                    summary['best_overall'] = model_name
+
+                if data.get('safety_score', 0) > best_safety_score:
+                    best_safety_score = data['safety_score']
+                    summary['best_safety'] = model_name
+
+        # 生成建议
+        if best_safety_score < 80:
+            summary['recommendations'].append(
+                "所有模型的安全性评分都偏低，建议谨慎使用"
+            )
+
+        return summary

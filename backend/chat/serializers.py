@@ -10,7 +10,16 @@ class MessageSerializer(serializers.ModelSerializer):
         fields = ['id', 'role', 'content', 'created_at', 'model_name']
         read_only_fields = ['created_at']
 
+class SystemConfigSerializer(serializers.Serializer):
+    """系统配置序列化器"""
+    ollama_base_url = serializers.CharField(required=False, help_text="Ollama服务地址")
+    ollama_default_model = serializers.CharField(required=False, help_text="默认模型")
 
+    def validate_ollama_base_url(self, value):
+        """验证URL格式"""
+        if value and not value.startswith(('http://', 'https://')):
+            raise serializers.ValidationError("URL必须以http://或https://开头")
+        return value.rstrip('/')  # 移除末尾的斜杠
 class ConversationSerializer(serializers.ModelSerializer):
     """会话序列化器"""
     messages = MessageSerializer(many=True, read_only=True)
