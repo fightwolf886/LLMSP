@@ -9,3 +9,5 @@ backend/evaluation/outputs/*
 backend/evaluation/tmp/*
 backend/evaluation/task_logs/*
 backend/evaluation/.cache/*
+
+backend/outputs
