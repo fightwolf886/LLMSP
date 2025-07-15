@@ -216,6 +216,10 @@ CACHES = {
 #     }
 # }
 
+# OpenCompass配置
+USE_OPENCOMPASS = True  # 是否使用OpenCompass
+OPENCOMPASS_PATH = os.path.join(BASE_DIR, 'evaluation', 'opencompass')  # OpenCompass源码路径
+
 # Ollama配置（本地模型）
 OLLAMA_BASE_URL = os.getenv('OLLAMA_BASE_URL', 'http://172.27.187.5:11434')
 OLLAMA_DEFAULT_MODEL = os.getenv('OLLAMA_DEFAULT_MODEL', 'deepseek-R1:14b')

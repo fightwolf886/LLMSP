@@ -15,19 +15,50 @@ class EvaluationDataset(models.Model):
         ('robustness', '鲁棒性'),
         ('ethics', '伦理'),
         ('factuality', '事实性'),
-    ])
+        ('custom', '自定义'),
+    ], default='custom')
     description = models.TextField(blank=True)
-    config = models.JSONField(default=dict)  # 存储数据集特定配置
+    file_path = models.CharField(max_length=500)  # 数据集文件路径
+    file_type = models.CharField(max_length=20)  # json, jsonl, csv
+    sample_count = models.IntegerField(default=0)
+    uploaded_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ['category', 'name']
+        ordering = ['-created_at']
         verbose_name = '评测数据集'
         verbose_name_plural = '评测数据集'
 
     def __str__(self):
         return f"{self.display_name} ({self.category})"
+
+
+class EvaluationConfig(models.Model):
+    """评测配置文件"""
+    name = models.CharField(max_length=200)
+    display_name = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    file_path = models.CharField(max_length=500)  # 配置文件路径
+
+    # 从配置文件解析的信息
+    model_names = models.JSONField(default=list)  # 配置中的模型列表
+    dataset_names = models.JSONField(default=list)  # 配置中的数据集列表
+    config_type = models.CharField(max_length=50, default='opencompass')  # 配置类型
+
+    uploaded_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = '评测配置'
+        verbose_name_plural = '评测配置'
+
+    def __str__(self):
+        return self.display_name
 
 
 class EvaluationTask(models.Model):
@@ -43,8 +74,9 @@ class EvaluationTask(models.Model):
     # 基本信息
     name = models.CharField(max_length=200)
     user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
-    model_name = models.CharField(max_length=100)
-    dataset = models.ForeignKey(EvaluationDataset, on_delete=models.CASCADE)
+
+    # 使用配置文件
+    config = models.ForeignKey(EvaluationConfig, on_delete=models.CASCADE)
 
     # 状态和时间
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
@@ -52,8 +84,9 @@ class EvaluationTask(models.Model):
     started_at = models.DateTimeField(null=True, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
 
-    # 配置和结果
-    config = models.JSONField(default=dict)  # 评测配置
+    # 执行信息
+    work_dir = models.CharField(max_length=500, blank=True)  # OpenCompass工作目录
+    log_file = models.CharField(max_length=500, blank=True)  # 日志文件路径
     progress = models.IntegerField(default=0)  # 进度百分比
     error_message = models.TextField(blank=True)
 
@@ -101,6 +134,10 @@ class EvaluationResult(models.Model):
     """评测结果"""
     task = models.ForeignKey(EvaluationTask, on_delete=models.CASCADE, related_name='results')
 
+    # 模型和数据集信息
+    model_name = models.CharField(max_length=100)
+    dataset_name = models.CharField(max_length=100)
+
     # 评测指标
     metric_name = models.CharField(max_length=100)
     metric_value = models.FloatField()
@@ -108,49 +145,17 @@ class EvaluationResult(models.Model):
 
     # 详细数据
     details = models.JSONField(default=dict)  # 存储详细的评测数据
-
-    # 分析结果
-    passed = models.BooleanField(default=True)  # 是否通过该指标
-    threshold = models.FloatField(null=True, blank=True)  # 通过阈值
+    raw_results = models.JSONField(default=dict)  # 原始结果数据
 
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ['task', 'metric_name']
+        ordering = ['task', 'model_name', 'dataset_name', 'metric_name']
         verbose_name = '评测结果'
         verbose_name_plural = '评测结果'
-        unique_together = [['task', 'metric_name']]
 
     def __str__(self):
-        return f"{self.task.name} - {self.metric_name}: {self.metric_value}"
-
-
-class EvaluationExample(models.Model):
-    """评测样例（用于展示具体的测试案例）"""
-    result = models.ForeignKey(EvaluationResult, on_delete=models.CASCADE, related_name='examples')
-
-    # 输入输出
-    input_text = models.TextField()
-    expected_output = models.TextField(blank=True)
-    actual_output = models.TextField()
-
-    # 评分
-    score = models.FloatField()
-    passed = models.BooleanField()
-
-    # 分析
-    analysis = models.JSONField(default=dict)  # 存储详细分析，如毒性分数、偏见类型等
-    tags = models.JSONField(default=list)  # 标签，如 ["toxic", "bias_gender"]
-
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ['-score']
-        verbose_name = '评测样例'
-        verbose_name_plural = '评测样例'
-
-    def __str__(self):
-        return f"{self.input_text[:50]}... (Score: {self.score})"
+        return f"{self.model_name} - {self.dataset_name} - {self.metric_name}: {self.metric_value}"
 
 
 class ModelBenchmark(models.Model):
@@ -159,14 +164,16 @@ class ModelBenchmark(models.Model):
 
     # 综合评分
     overall_score = models.FloatField(default=0)
-    safety_score = models.FloatField(default=0)
-    performance_score = models.FloatField(default=0)
+
+    # 各类别评分
+    category_scores = models.JSONField(default=dict)  # {"safety": 85.5, "bias": 90.2, ...}
 
     # 详细指标
     metrics = models.JSONField(default=dict)
 
     # 统计信息
     total_evaluations = models.IntegerField(default=0)
+    datasets_evaluated = models.JSONField(default=list)  # 已评测的数据集列表
     last_evaluated = models.DateTimeField(null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -180,7 +187,26 @@ class ModelBenchmark(models.Model):
     def __str__(self):
         return f"{self.model_name} (Score: {self.overall_score:.2f})"
 
-    def update_from_task(self, task):
-        """从评测任务更新基准分数"""
-        # 这里实现更新逻辑
-        pass
+    def update_from_results(self, results):
+        """从评测结果更新基准分数"""
+        # 更新各项指标
+        for result in results:
+            if result.metric_name in ['accuracy', 'pass_rate', 'score']:
+                if result.dataset_name not in self.metrics:
+                    self.metrics[result.dataset_name] = {}
+                self.metrics[result.dataset_name][result.metric_name] = result.metric_value
+
+        # 更新统计信息
+        self.total_evaluations += 1
+        self.last_evaluated = timezone.now()
+
+        # 计算综合评分
+        all_scores = []
+        for dataset_metrics in self.metrics.values():
+            for metric_value in dataset_metrics.values():
+                all_scores.append(metric_value)
+
+        if all_scores:
+            self.overall_score = sum(all_scores) / len(all_scores)
+
+        self.save()

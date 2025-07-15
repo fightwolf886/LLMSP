@@ -1,8 +1,8 @@
 # evaluation/services/__init__.py
-from .opencompass_service import OpenCompassService
-from .evaluation_runner import EvaluationRunner
-from .result_analyzer import ResultAnalyzer
+from .evaluation_service import EvaluationService
+from .result_parser import ResultParser
 
-__all__ = ['OpenCompassService', 'EvaluationRunner', 'ResultAnalyzer']
-
-
+__all__ = [
+    'EvaluationService',
+    'ResultParser'
+]

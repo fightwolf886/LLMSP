@@ -22,25 +22,45 @@ const ModelsPage = () => {
   const [serverStatus, setServerStatus] = useState(null);
   const [provider, setProvider] = useState('ollama'); // 添加 provider 状态
 
+  // 获取默认provider
   useEffect(() => {
-    loadData();
+    const getDefaultProvider = async () => {
+      try {
+        const config = await chatAPI.getConfig();
+        if (config.default_provider) {
+          setProvider(config.default_provider);
+        }
+      } catch (error) {
+        console.error('获取配置失败:', error);
+      }
+    };
+    getDefaultProvider();
+  }, []);
+
+  useEffect(() => {
+    if (provider) {
+      loadData();
+    }
   }, [provider]); // 当 provider 改变时重新加载数据
 
   const loadData = async () => {
     try {
       setLoading(true);
 
-      // 检查服务器状态
-      const healthCheck = await chatAPI.healthCheck();
+      // 只检查当前provider的状态
+      const healthCheck = await chatAPI.healthCheck(provider);
       setServerStatus(healthCheck);
 
       // 根据当前provider加载模型
       const modelsRes = await chatAPI.getModels(provider);
       setModels(modelsRes.models || []);
 
-      // 加载基准数据
-      const benchmarksRes = await evaluationAPI.getLeaderboard();
-      setBenchmarks(benchmarksRes.leaderboard || []);
+      // 加载基准数据（异步加载，不阻塞模型显示）
+      evaluationAPI.getLeaderboard().then(benchmarksRes => {
+        setBenchmarks(benchmarksRes.leaderboard || []);
+      }).catch(error => {
+        console.error('加载基准数据失败:', error);
+      });
     } catch (error) {
       message.error('加载数据失败');
     } finally {
@@ -283,49 +303,31 @@ const ModelsPage = () => {
   const renderServerStatus = () => {
     if (!serverStatus) return null;
 
-    const ollamaStatus = serverStatus.ollama;
-    const deepseekStatus = serverStatus.deepseek;
+    const currentProviderStatus = serverStatus[provider];
+    if (!currentProviderStatus) return null;
 
     return (
       <Row gutter={16} style={{ marginBottom: 16 }}>
-        {ollamaStatus && (
-          <Col span={12}>
-            <Alert
-              message="Ollama服务状态"
-              description={
-                <Space>
-                  <Badge
-                    status={ollamaStatus.status === 'healthy' ? 'success' : 'error'}
-                    text={ollamaStatus.status === 'healthy' ? '正常' : '异常'}
-                  />
-                  <span>地址: {ollamaStatus.base_url}</span>
-                  <span>默认模型: {ollamaStatus.default_model}</span>
-                </Space>
-              }
-              type={ollamaStatus.status === 'healthy' ? 'success' : 'error'}
-              showIcon
-            />
-          </Col>
-        )}
-        {deepseekStatus && (
-          <Col span={12}>
-            <Alert
-              message="DeepSeek服务状态"
-              description={
-                <Space>
-                  <Badge
-                    status={deepseekStatus.status === 'healthy' ? 'success' : 'error'}
-                    text={deepseekStatus.status === 'healthy' ? '正常' : '异常'}
-                  />
-                  <span>API密钥: {deepseekStatus.api_key_configured ? '已配置' : '未配置'}</span>
-                  <span>默认模型: {deepseekStatus.default_model}</span>
-                </Space>
-              }
-              type={deepseekStatus.status === 'healthy' ? 'success' : 'error'}
-              showIcon
-            />
-          </Col>
-        )}
+        <Col span={24}>
+          <Alert
+            message={`${provider === 'ollama' ? 'Ollama' : 'DeepSeek'}服务状态`}
+            description={
+              <Space>
+                <Badge
+                  status={currentProviderStatus.status === 'healthy' ? 'success' : 'error'}
+                  text={currentProviderStatus.status === 'healthy' ? '正常' : '异常'}
+                />
+                <span>地址: {currentProviderStatus.base_url}</span>
+                <span>默认模型: {currentProviderStatus.default_model}</span>
+                {provider === 'deepseek' && (
+                  <span>API密钥: {currentProviderStatus.api_key_configured ? '已配置' : '未配置'}</span>
+                )}
+              </Space>
+            }
+            type={currentProviderStatus.status === 'healthy' ? 'success' : 'error'}
+            showIcon
+          />
+        </Col>
       </Row>
     );
   };

@@ -1,0 +1,2255 @@
+07/15 16:45:19 - OpenCompass - INFO - Task [deepseek-chat/gsm8k_3]
+signal.SIGALRM is not available on this platform
+signal.SIGALRM is not available on this platform
+gsm8k_3 train 7473
+gsm8k_3 test 1319
+07/15 16:45:28 - OpenCompass - INFO - Start inferencing [deepseek-chat/gsm8k_3]
+07/15 16:45:28 - OpenCompass - WARNING - 'Could not automatically map deepseek-chat to a tokeniser. Please use `tiktoken.get_encoding` to explicitly get the tokeniser you expect.', tiktoken encoding cannot load deepseek-chat
+07/15 16:46:08 - OpenCompass - WARNING - Can not get tokenizer automatically, will use default tokenizer gpt-4 for length calculation.
+[2025-07-15 16:46:09,162] [opencompass.openicl.icl_inferencer.icl_gen_inferencer] [INFO] Starting build dataloader
+[2025-07-15 16:46:09,163] [opencompass.openicl.icl_inferencer.icl_gen_inferencer] [INFO] Starting inference process...
+  0%|          | 0/1 [00:00<?, ?it/s]
+Inferencing:   0%|          | 0/1 [00:00<?, ?it/s][A07/15 16:58:10 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165809-10401b47",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:11 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165810-4589a6de",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:12 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165811-00f75bf7",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:13 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165812-c88f2c29",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:14 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165813-62b5e6cc",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:15 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165814-3182223c",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:16 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165815-1da49e12",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:17 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165816-4a6c2b5d",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:18 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165817-f09348f8",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:19 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165818-29d581cd",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:20 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165819-b5144136",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:21 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165820-c62f7e76",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:22 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165821-d757d019",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:23 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165822-c9369e92",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:24 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165823-f3c81c90",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:27 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165826-5d55f477",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:27 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165826-ed1e6747",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:28 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165827-f2eb2ac3",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:28 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165827-f214fcb1",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:29 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165828-071c98d1",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:30 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165829-94609309",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:31 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165830-cf05d5a4",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:33 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165832-1d721328",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:33 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165832-37626935",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:34 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165833-3d387471",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:35 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165834-d6336919",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:36 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165835-a0eea443",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:37 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165836-bcdeb8ae",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:38 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165837-9b66ef11",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:39 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165838-ea0688a9",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:40 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165839-3b8dddcd",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:41 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165840-9e3f5aaf",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:42 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165841-37a43a99",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:44 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165843-fe387a76",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:44 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165843-ab5f2348",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:45 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165844-4a8719e1",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:46 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165845-c20d52b1",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:47 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165846-510265ec",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:48 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165847-1fb6b6ef",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:49 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165848-4ce73682",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:51 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165850-a4da7165",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:53 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165852-cf914af4",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:53 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165852-090c87ad",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:54 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165853-5bd499f6",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:55 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165854-b414c980",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:56 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165855-9e67be24",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:57 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165856-88c978aa",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:58 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165857-60866867",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:58:59 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165858-7597865d",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:00 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165859-9c96d788",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:01 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165900-4eda4b7d",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:02 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165901-682220b2",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:03 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165902-9d4bfa6e",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:04 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165903-bfbed922",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:05 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165904-44cc2b12",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:06 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165905-b85c72db",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:08 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165907-cd7b8266",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:09 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165908-be3faf75",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:09 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165908-d6aee98d",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:10 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165909-8f9864ae",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:11 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165910-feb2b1b9",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:12 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165911-06f6bd3a",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:13 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165912-8fa75217",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:14 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165913-0496ab3e",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:15 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165914-91a9c82c",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:16 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165915-aab67b91",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:17 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165916-b6120250",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:18 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165917-33fa6dcd",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:19 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165918-d4d45e18",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:20 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165919-5e7bfb99",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:21 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165920-4ba50639",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:22 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165921-c8c3c339",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:23 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165922-3637be2f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:25 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165924-04c37e5a",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:25 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165924-74fa29f6",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:26 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165925-cd75ca4a",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:27 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165926-f2a5064a",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:28 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165927-c471419c",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:29 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165928-abfe5c86",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:30 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165929-fd7bfad4",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:31 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165930-650d56d7",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:33 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165931-48cdd864",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:34 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165932-a0eb0984",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:35 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165934-5de0a623",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:36 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165935-a69017bd",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:37 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165936-1484dbc7",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:38 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165937-b473c552",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:39 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165938-0dea4526",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:40 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165938-e3f64377",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:41 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165940-2a3349f0",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:42 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165941-3a29a812",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:43 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165942-dc41a9ef",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:44 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165943-01b454c4",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:45 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165944-c96f5fd2",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:46 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165945-75514f5b",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:47 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165946-bcae7d0d",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:48 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165947-d0152989",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:49 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165948-fe8d1b15",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:50 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165949-a866186b",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:51 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165950-9bfab2ee",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:52 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165951-2dfd3707",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:53 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165952-ab189c0e",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:54 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165953-7703343f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:55 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165954-24f58f28",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:56 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165955-f4029dd1",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:57 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165956-a76970d6",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:58 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165957-ae31695b",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 16:59:59 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165958-97189706",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:00 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715165959-d32887d0",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:01 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170000-4fafadff",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:02 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170001-415f06fa",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:03 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170002-b730e262",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:04 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170003-2717e315",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:05 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170004-58195840",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:06 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170005-7521d12b",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:07 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170006-4571e352",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:08 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170007-f16dbb74",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:09 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170008-6a19871f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:10 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170009-1f929d30",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:11 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170010-5a5cd34b",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:12 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170011-a303ac2f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:13 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170012-a260204f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:14 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170013-bb0788e0",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:15 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170014-b4a803c7",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:16 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170015-4380af1c",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:17 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170016-261f6d90",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:18 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170017-aadee8b8",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:19 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170018-9319d6a4",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:20 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170019-2d1caef0",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:21 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170020-c2a9ba03",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:22 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170021-cdf05d5a",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:23 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170022-08716548",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:24 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170023-d7c786e4",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:25 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170024-9e455f9a",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:26 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170025-6977e295",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:27 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170026-0dacb4d0",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:28 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170027-686adfaa",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:29 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170028-ba3f3f4a",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:30 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170029-beb99976",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:31 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170030-02cc29ee",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:32 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170031-3b1d676b",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:33 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170032-3ad2e038",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:34 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170033-b04ced64",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:35 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170034-a1eee3b7",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:36 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170035-f872b772",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:37 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170036-c3c82a96",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:38 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170037-107660b6",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:40 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170038-3fd38e55",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:41 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170040-73921fa9",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:42 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170041-c519069e",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:43 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170042-ced9bde1",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:44 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170043-4d7f13a9",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:45 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170044-30b9752b",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:46 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170045-a6eb7567",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:47 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170046-588c19be",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:48 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170047-94a5e06f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:49 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170048-c66da690",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:50 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170049-298527bd",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:51 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170050-ceaf1ac5",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:53 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170052-4511fba2",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:54 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170053-9ddb7640",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:55 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170053-4cefbabb",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:56 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170055-0aa1cceb",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:57 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170056-85f198a5",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:58 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170057-5c023aa5",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:00:59 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170058-880324ae",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:00 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170059-343940eb",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:01 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170100-a5362eed",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:02 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170101-92b545a6",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:03 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170102-0feff1dd",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:04 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170103-af5c20c8",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:05 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170104-c8c49029",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:06 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170105-3c4856c5",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:07 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170106-5f749fb8",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:08 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170107-5cdfb5ea",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:09 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170108-8abb7357",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:10 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170109-b753241c",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:11 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170110-7333ed7f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:12 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170111-f10b5dbe",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:13 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170112-fd921dcd",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:14 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170113-ab5a6344",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:15 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170114-d07978d3",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:16 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170115-2d4481bb",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:17 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170116-3a67fec1",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:18 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170117-6e7e6edf",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:19 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170118-c31713c1",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:20 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170119-cfb0483f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:21 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170120-4ea1723f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:22 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170121-8069e0c6",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:23 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170122-edb30154",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:24 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170123-46e0d56f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:25 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170124-6e7383d0",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:26 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170125-e7f8cf97",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:27 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170126-0594e5ad",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:28 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170127-00e35127",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:29 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170128-e9c66ea5",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:30 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170129-65c372f1",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:31 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170130-4835bf3f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:32 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170131-d6c8f735",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:33 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170132-62b88ad4",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:34 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170133-dba11675",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:35 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170134-fb0a7dc9",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:36 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170135-61cca823",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:37 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170136-0a60a975",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:38 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170137-74ea357f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:39 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170138-119e276c",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:40 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170139-fbecd882",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:41 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170140-99f30b6c",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:42 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170141-cdf0de48",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:43 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170142-38142b3d",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:44 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170143-9690ea77",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:45 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170144-42969d16",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:46 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170145-2b281975",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:47 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170146-eb6a4ab9",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:48 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170147-70e83b51",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:49 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170148-bf387995",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:50 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170149-aab8961e",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:51 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170150-a7e3dd32",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:52 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170151-1d88fca7",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:53 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170152-9149f7ea",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:54 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170153-6f70fe0a",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:55 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170154-1b54c58d",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:56 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170155-aec19d49",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:57 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170156-77deaa71",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:58 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170157-e4488518",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:01:59 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170158-85c0a9f6",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:00 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170159-a5deb837",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:01 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170200-f3036876",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:02 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170201-8b509348",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:03 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170202-e722eec1",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:04 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170203-a2abc553",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:05 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170204-52b49789",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:06 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170205-1d7f4712",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:07 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170206-7f8933f3",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:08 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170207-e964a487",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:09 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170208-bef1080f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:10 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170209-23143e0b",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:11 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170210-a5b265e5",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:12 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170211-148ef036",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:14 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170212-bc8d48e7",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:14 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170213-b8cdf783",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:15 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170214-e613b054",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:16 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170215-05ce4c12",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:17 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170216-34bba988",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:19 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170218-ca1067bf",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:20 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170219-7bb21149",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:20 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170219-d5c3861f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:21 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170220-e8f62bea",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:22 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170221-247c5a2d",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:23 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170222-1cf43d4e",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:24 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170223-d73f439c",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:25 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170224-d6f1b7aa",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:26 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170225-99e6f09d",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:27 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170226-618265b6",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:28 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170227-f882857a",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:29 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170228-6d53fc26",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:30 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170229-73593027",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:31 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170230-937a4227",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:32 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170231-9d881a92",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:33 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170232-d7d7a9f5",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:34 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170233-e864a7a4",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:35 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170234-16e5a4fa",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:36 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170235-f80974d9",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:37 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170236-21234801",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:38 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170237-36e34795",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:39 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170238-ba1909b5",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:40 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170239-e2146642",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:41 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170240-fb764964",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:43 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170241-0e2dd0ec",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:44 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170243-694f39a2",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:45 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170244-cba0721e",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:47 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170246-b0111b75",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:47 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170246-76487ca0",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:48 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170247-2cb9c2af",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:49 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170248-ec7d0dde",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:50 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170249-c864f050",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:51 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170250-6d8193f8",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:52 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170251-1fc7d354",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:53 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170252-69c4c004",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:54 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170253-d7b7553b",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:55 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170254-7c6a7795",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:56 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170255-fa4e63ec",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:57 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170256-6652a366",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:02:58 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170257-e656f3c8",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:00 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170259-bea06781",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:01 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170300-3dc01673",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:02 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170301-6fd57c1f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:03 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170302-8fbb3e21",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:04 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170303-b408c8e8",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:05 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170304-5562f693",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:06 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170305-9cc13110",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:07 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170306-72b71399",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:08 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170307-bfded939",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:09 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170308-37895a90",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:10 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170309-52171dc1",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:11 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170310-85b7545c",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:12 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170311-5bc700ec",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:13 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170312-1ec59f11",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:14 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170313-11ac2e87",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:15 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170314-7a26fd7e",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:16 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170315-8a79e8f2",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:17 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170316-d81615fb",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:18 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170317-43cb79aa",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:19 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170318-ad027ad2",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:20 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170319-1353d505",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:21 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170320-15696c2a",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:22 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170321-7f6ec8c8",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:23 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170322-65e93154",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:24 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170323-c7239df6",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:25 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170324-e56d6733",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:26 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170325-69d191dd",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:27 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170326-e32bc929",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:28 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170327-7e1cc3c4",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:29 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170328-af0fb636",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:30 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170329-d617ee21",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:31 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170330-a9360635",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:32 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170331-7702e09e",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:33 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170332-a94f7fe3",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:34 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170333-5d5f5f1c",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:35 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170334-b24221e9",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:36 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170335-726c6453",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:37 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170336-027371d3",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:38 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170337-cf14479d",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:39 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170338-61adb4fd",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:40 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170339-aa1feb36",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:41 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170340-915e059f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:42 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170341-10d4507f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:43 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170342-490a3574",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:44 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170343-dbeb3119",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:45 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170344-aefed1de",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:46 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170345-5b659b3a",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:47 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170346-5d649a8e",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:48 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170347-f0371604",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:49 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170348-dc2507cc",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:50 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170349-4c539400",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:51 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170350-d9db72aa",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:52 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170351-f99c1118",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:53 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170352-bfe4b150",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:54 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170353-d1fc05cb",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:55 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170354-f235868e",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:56 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170355-ed43a7e2",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:57 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170356-f3ef38bf",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:58 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170357-0a3bfaed",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:03:59 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170358-bd4c3584",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:00 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170359-bed0bb93",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:01 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170400-21465fa4",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:02 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170401-945ce901",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:03 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170402-9ac0fa4f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:04 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170403-bb881c92",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:05 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170404-aa681928",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:06 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170405-0b2902f0",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:07 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170406-790c76b2",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:08 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170407-bd48a29f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:09 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170408-3bc6b84b",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:10 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170409-1ec830fb",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:11 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170410-e19776cf",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:12 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170411-fe832088",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:13 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170412-80c85fb9",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:14 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170413-c55a34de",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:15 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170414-91d3a351",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:16 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170415-6eeff981",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:17 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170416-c0cc1029",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:18 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170417-48d6e58f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:19 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170418-ffa2832f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:20 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170419-100dfd8f",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:21 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170420-17ef737a",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:22 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170421-3b079c91",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:23 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170422-b705e57e",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:24 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170423-eef052ff",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:25 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170424-fbf5d9b9",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:26 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170425-8773e948",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:27 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170426-69a4e834",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:28 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170427-88a053c9",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+
+07/15 17:04:29 - OpenCompass - ERROR - D:\Tool\Python\Anaconda\envs\web\lib\site-packages\opencompass\models\openai_api.py - _generate - 307 - Request failed with status code 404, response: {
+  "event_id": "30-clou-112-20250715170428-9be21436",
+  "error_msg": "Not Found. Please check the configuration."
+}
+
+

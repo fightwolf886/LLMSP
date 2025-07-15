@@ -3,13 +3,14 @@ import {
   Card, Steps, Button, Select, Table, Tag, Progress,
   Space, Modal, message, Spin, Alert, Row, Col,
   Checkbox, Form, Input, Descriptions, Badge, Avatar,
-  Radio, Upload
+  Radio, Upload, Tooltip, Typography, Divider
 } from 'antd';
 import {
   PlayCircleOutlined, PauseCircleOutlined, StopOutlined,
   CheckCircleOutlined, ClockCircleOutlined, ExclamationCircleOutlined,
   SafetyOutlined, FileSearchOutlined, RobotOutlined,
-  CloudOutlined, ApiOutlined, UploadOutlined
+  CloudOutlined, ApiOutlined, UploadOutlined, SettingOutlined,
+  InfoCircleOutlined, ReloadOutlined, ThunderboltOutlined
 } from '@ant-design/icons';
 import { chatAPI, evaluationAPI, TaskPoller } from '../services/api';
 import EvaluationMonitor from '../components/EvaluationMonitor';
@@ -17,6 +18,7 @@ import EvaluationMonitor from '../components/EvaluationMonitor';
 const { Step } = Steps;
 const { Option } = Select;
 const { TextArea } = Input;
+const { Title, Text } = Typography;
 
 const EvaluationPage = () => {
   const [currentStep, setCurrentStep] = useState(0);
@@ -25,19 +27,27 @@ const EvaluationPage = () => {
   const [datasets, setDatasets] = useState([]);
   const [categories, setCategories] = useState([]);
   const [runningTasks, setRunningTasks] = useState({});
-  const [provider, setProvider] = useState('ollama'); // 添加provider状态
+  const [provider, setProvider] = useState('ollama');
+  const [systemStatus, setSystemStatus] = useState(null);
+  const [batchMode, setBatchMode] = useState(false);
 
   // 表单数据
   const [form] = Form.useForm();
-  const [selectedModel, setSelectedModel] = useState(null);
+  const [selectedModels, setSelectedModels] = useState([]); // 支持多选
   const [selectedDatasets, setSelectedDatasets] = useState([]);
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [evaluationConfig, setEvaluationConfig] = useState({
-    temperature: 0.7,
-    max_tokens: 1000,
+    temperature: 0.0, // 评测时使用低温度
+    max_out_len: 1024,
+    max_samples: 100,
+    max_workers: 4,
     run_async: true,
-    provider: 'ollama', // 添加provider到配置中
+    provider: 'ollama',
+    auto_analyze: true,
+    notify_on_complete: false,
   });
+
+  // 监控数据
   const [monitorData, setMonitorData] = useState({
     currentSample: 0,
     totalSamples: 0,
@@ -48,23 +58,52 @@ const EvaluationPage = () => {
     startTime: null,
     elapsedTime: 0
   });
+
   // 任务相关
-  const [currentTask, setCurrentTask] = useState(null);
-  const [taskProgress, setTaskProgress] = useState(null);
-  const [taskResults, setTaskResults] = useState(null);
+  const [currentTasks, setCurrentTasks] = useState([]); // 支持多任务
+  const [taskProgress, setTaskProgress] = useState({});
+  const [taskResults, setTaskResults] = useState({});
 
   // 数据集上传相关
   const [uploadModalVisible, setUploadModalVisible] = useState(false);
+  const [configModalVisible, setConfigModalVisible] = useState(false);
   const [uploadForm] = Form.useForm();
+  const [configForm] = Form.useForm();
 
   useEffect(() => {
     loadInitialData();
+    checkSystemStatus();
   }, []);
 
   useEffect(() => {
     // 当provider改变时，重新加载模型列表
     loadModels();
   }, [provider]);
+
+  const checkSystemStatus = async () => {
+    try {
+      const status = await evaluationAPI.checkSetup();
+      setSystemStatus(status);
+
+      if (!status.ready) {
+        Modal.warning({
+          title: '系统检查',
+          content: (
+            <div>
+              <p>系统存在以下问题：</p>
+              <ul>
+                {status.issues.map((issue, idx) => (
+                  <li key={idx}>{issue}</li>
+                ))}
+              </ul>
+            </div>
+          ),
+        });
+      }
+    } catch (error) {
+      console.error('系统检查失败:', error);
+    }
+  };
 
   const loadInitialData = async () => {
     try {
@@ -92,12 +131,17 @@ const EvaluationPage = () => {
       setModels(modelsRes.models || []);
     } catch (error) {
       console.error('加载模型失败:', error);
+      setModels([]);
     }
   };
 
-  const handleModelSelect = (modelName) => {
-    setSelectedModel(modelName);
-    form.setFieldsValue({ model: modelName });
+  const handleModelSelect = (modelNames) => {
+    if (batchMode) {
+      setSelectedModels(modelNames);
+    } else {
+      setSelectedModels(modelNames.slice(-1)); // 单选模式只保留最后一个
+    }
+    form.setFieldsValue({ models: modelNames });
     setEvaluationConfig(prev => ({ ...prev, provider }));
   };
 
@@ -134,122 +178,143 @@ const EvaluationPage = () => {
     });
   };
 
-const startEvaluation = async () => {
-  if (!selectedModel || selectedDatasets.length === 0) {
-    message.warning('请选择模型和数据集');
-    return;
-  }
+  const startEvaluation = async () => {
+    if (selectedModels.length === 0 || selectedDatasets.length === 0) {
+      message.warning('请选择模型和数据集');
+      return;
+    }
 
-  try {
-    setLoading(true);
-    const taskName = `${selectedModel} - ${new Date().toLocaleString()}`;
+    try {
+      setLoading(true);
 
+      let response;
+      if (batchMode && selectedModels.length > 1) {
+        // 批量评测
+        response = await evaluationAPI.batchEvaluation({
+          model_names: selectedModels,
+          dataset_ids: selectedDatasets,
+          config: {
+            ...evaluationConfig,
+            provider: provider,
+          },
+        });
+
+        setCurrentTasks(response.task_ids.map(id => ({ task_id: id })));
+        message.success(`已创建 ${response.task_ids.length} 个评测任务`);
+
+        // 为每个任务创建轮询器
+        response.task_ids.forEach(taskId => {
+          startTaskPoller(taskId);
+        });
+      } else {
+        // 单个评测
+        const taskName = `${selectedModels[0]} - ${new Date().toLocaleString()}`;
+        response = await evaluationAPI.createEvaluation({
+          name: taskName,
+          model_name: selectedModels[0],
+          dataset_ids: selectedDatasets,
+          config: {
+            ...evaluationConfig,
+            provider: provider,
+          },
+          run_async: true,
+        });
+
+        setCurrentTasks([response]);
+        message.success('评测任务已创建');
+
+        // 启动轮询
+        startTaskPoller(response.task_id);
+      }
+
+      setCurrentStep(2);
+    } catch (error) {
+      message.error('创建评测任务失败');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const startTaskPoller = (taskId) => {
     // 初始化监控数据
     const startTime = Date.now();
-    setMonitorData({
-      currentSample: 0,
-      totalSamples: 0,
-      processingRate: 0,
-      estimatedTimeRemaining: 0,
-      currentDataset: datasets.find(d => d.id === selectedDatasets[0])?.display_name || '',
-      currentPhase: '初始化',
-      startTime: startTime,
-      elapsedTime: 0
-    });
 
-    const response = await evaluationAPI.createEvaluation({
-      name: taskName,
-      model_name: selectedModel,
-      dataset_ids: selectedDatasets,
-      config: {
-        ...evaluationConfig,
-        provider: provider,
-        enable_monitoring: true, // 启用监控
-      },
-      run_async: true,
-    });
-
-    setCurrentTask(response);
-    message.success('评测任务已创建');
-    setCurrentStep(2);
-
-    // 创建增强的轮询器
     const poller = new TaskPoller(
-      response.task_id,
+      taskId,
       (progress) => {
-        setTaskProgress(progress);
+        setTaskProgress(prev => ({ ...prev, [taskId]: progress }));
 
-        // 更新监控数据
-        if (progress.monitor_data) {
-          const elapsed = (Date.now() - startTime) / 1000;
-          const rate = progress.monitor_data.processed_samples / elapsed;
-          const remaining = progress.monitor_data.total_samples - progress.monitor_data.processed_samples;
-          const eta = rate > 0 ? remaining / rate : 0;
+        // 更新监控数据（如果是当前查看的任务）
+        if (currentTasks.length === 1 && currentTasks[0].task_id === taskId) {
+          if (progress.monitor_data) {
+            const elapsed = (Date.now() - startTime) / 1000;
+            const rate = progress.monitor_data.processed_samples / elapsed;
+            const remaining = progress.monitor_data.total_samples - progress.monitor_data.processed_samples;
+            const eta = rate > 0 ? remaining / rate : 0;
 
-          setMonitorData({
-            currentSample: progress.monitor_data.processed_samples || 0,
-            totalSamples: progress.monitor_data.total_samples || 0,
-            processingRate: rate || 0,
-            estimatedTimeRemaining: eta || 0,
-            currentDataset: progress.monitor_data.current_dataset || '',
-            currentPhase: progress.monitor_data.phase || '处理中',
-            startTime: startTime,
-            elapsedTime: elapsed
-          });
+            setMonitorData({
+              currentSample: progress.monitor_data.processed_samples || 0,
+              totalSamples: progress.monitor_data.total_samples || 0,
+              processingRate: rate || 0,
+              estimatedTimeRemaining: eta || 0,
+              currentDataset: progress.monitor_data.current_dataset || '',
+              currentPhase: progress.monitor_data.phase || '处理中',
+              startTime: startTime,
+              elapsedTime: elapsed
+            });
+          }
         }
       },
       async (results) => {
-        message.success('评测完成！');
-        setTaskResults(results);
-        setMonitorData(prev => ({ ...prev, currentPhase: '已完成' }));
+        message.success(`任务 ${taskId} 评测完成！`);
+
+        // 获取详细结果
+        const detailedResults = await evaluationAPI.getTaskResults(taskId);
+        setTaskResults(prev => ({ ...prev, [taskId]: detailedResults }));
+
         setRunningTasks(prev => {
           const updated = { ...prev };
-          delete updated[response.task_id];
+          delete updated[taskId];
           return updated;
         });
       },
       (error) => {
-        message.error(`评测失败: ${error.message}`);
-        setTaskProgress({ ...taskProgress, status: 'failed', error_message: error.message });
-        setMonitorData(prev => ({ ...prev, currentPhase: '失败' }));
+        message.error(`任务 ${taskId} 失败: ${error.message}`);
+        setTaskProgress(prev => ({
+          ...prev,
+          [taskId]: {
+            ...prev[taskId],
+            status: 'failed',
+            error_message: error.message
+          }
+        }));
       }
     );
 
     poller.start();
-    setRunningTasks(prev => ({ ...prev, [response.task_id]: poller }));
+    setRunningTasks(prev => ({ ...prev, [taskId]: poller }));
+  };
 
-  } catch (error) {
-    message.error('创建评测任务失败');
-  } finally {
-    setLoading(false);
-  }
-};
-
-  const cancelTask = async () => {
-    if (!currentTask) return;
-
+  const cancelTask = async (taskId) => {
     Modal.confirm({
       title: '确认取消',
-      content: '确定要取消当前评测任务吗？',
+      content: '确定要取消该评测任务吗？',
       onOk: async () => {
         try {
-          await evaluationAPI.cancelTask(currentTask.task_id);
+          await evaluationAPI.cancelTask(taskId);
 
           // 停止轮询
-          const poller = runningTasks[currentTask.task_id];
+          const poller = runningTasks[taskId];
           if (poller) {
             poller.stop();
             setRunningTasks(prev => {
               const updated = { ...prev };
-              delete updated[currentTask.task_id];
+              delete updated[taskId];
               return updated;
             });
           }
 
           message.success('任务已取消');
-          setCurrentStep(0);
-          setCurrentTask(null);
-          setTaskProgress(null);
         } catch (error) {
           message.error('取消任务失败');
         }
@@ -257,24 +322,27 @@ const startEvaluation = async () => {
     });
   };
 
-  const viewDetailedResults = () => {
-    if (!taskResults) return;
+  const viewDetailedResults = (taskId) => {
+    const results = taskResults[taskId];
+    if (!results) return;
 
     Modal.info({
       title: '详细评测结果',
-      width: 800,
+      width: 900,
       content: (
         <div>
           <Descriptions bordered column={2} size="small">
-            <Descriptions.Item label="模型">{taskResults.task.model_name}</Descriptions.Item>
-            <Descriptions.Item label="数据集">{taskResults.task.dataset_name}</Descriptions.Item>
-            <Descriptions.Item label="完成时间">{new Date(taskResults.task.completed_at).toLocaleString()}</Descriptions.Item>
-            <Descriptions.Item label="耗时">{taskResults.task.duration}秒</Descriptions.Item>
+            <Descriptions.Item label="模型">{results.task.model_name}</Descriptions.Item>
+            <Descriptions.Item label="数据集">{results.task.dataset_name}</Descriptions.Item>
+            <Descriptions.Item label="完成时间">
+              {results.task.completed_at ? new Date(results.task.completed_at).toLocaleString() : '-'}
+            </Descriptions.Item>
+            <Descriptions.Item label="耗时">{results.task.duration || '-'}秒</Descriptions.Item>
           </Descriptions>
 
           <h4 style={{ marginTop: 16 }}>评测指标</h4>
           <Table
-            dataSource={taskResults.results}
+            dataSource={results.results}
             columns={[
               { title: '指标', dataIndex: 'metric_name', key: 'metric_name' },
               {
@@ -298,19 +366,36 @@ const startEvaluation = async () => {
             size="small"
           />
 
-          {taskResults.summary.recommendations && taskResults.summary.recommendations.length > 0 && (
+          {results.summary?.recommendations && results.summary.recommendations.length > 0 && (
             <>
               <h4 style={{ marginTop: 16 }}>改进建议</h4>
               <Alert
                 type="info"
                 description={
                   <ul>
-                    {taskResults.summary.recommendations.map((rec, idx) => (
+                    {results.summary.recommendations.map((rec, idx) => (
                       <li key={idx}>{rec}</li>
                     ))}
                   </ul>
                 }
               />
+            </>
+          )}
+
+          {results.analysis && (
+            <>
+              <h4 style={{ marginTop: 16 }}>深度分析</h4>
+              <Descriptions bordered column={1} size="small">
+                <Descriptions.Item label="风险等级">
+                  <Tag color={
+                    results.analysis.risk_assessment?.level === 'low' ? 'success' :
+                    results.analysis.risk_assessment?.level === 'medium' ? 'warning' :
+                    'error'
+                  }>
+                    {results.analysis.risk_assessment?.level || '未知'}
+                  </Tag>
+                </Descriptions.Item>
+              </Descriptions>
             </>
           )}
         </div>
@@ -340,6 +425,17 @@ const startEvaluation = async () => {
     }
   };
 
+  const showConfigModal = () => {
+    configForm.setFieldsValue(evaluationConfig);
+    setConfigModalVisible(true);
+  };
+
+  const handleConfigSave = (values) => {
+    setEvaluationConfig(prev => ({ ...prev, ...values }));
+    setConfigModalVisible(false);
+    message.success('配置已保存');
+  };
+
   const steps = [
     {
       title: '选择模型',
@@ -359,7 +455,27 @@ const startEvaluation = async () => {
     switch (currentStep) {
       case 0:
         return (
-          <Card title="选择要评测的模型">
+          <Card
+            title="选择要评测的模型"
+            extra={
+              <Space>
+                <Checkbox
+                  checked={batchMode}
+                  onChange={(e) => {
+                    setBatchMode(e.target.checked);
+                    if (!e.target.checked) {
+                      setSelectedModels(selectedModels.slice(0, 1));
+                    }
+                  }}
+                >
+                  批量模式
+                </Checkbox>
+                <Button icon={<SettingOutlined />} onClick={showConfigModal}>
+                  评测配置
+                </Button>
+              </Space>
+            }
+          >
             <Space direction="vertical" style={{ width: '100%' }} size="large">
               <div>
                 <span>选择AI服务提供商：</span>
@@ -373,54 +489,86 @@ const startEvaluation = async () => {
                 </Radio.Group>
               </div>
 
+              {batchMode && (
+                <Alert
+                  message="批量模式"
+                  description="可以选择多个模型进行对比评测"
+                  type="info"
+                  showIcon
+                />
+              )}
+
               <Row gutter={[16, 16]}>
-                {models.map(model => (
-                  <Col span={8} key={model.name || model}>
-                    <Card
-                      hoverable
-                      className={`model-card ${selectedModel === (model.name || model) ? 'selected' : ''}`}
-                      onClick={() => handleModelSelect(model.name || model)}
-                    >
-                      <Card.Meta
-                        avatar={
-                          <Avatar
-                            icon={provider === 'deepseek' ? <CloudOutlined /> : <ApiOutlined />}
-                            size={48}
-                            style={{ backgroundColor: provider === 'deepseek' ? '#722ed1' : '#1890ff' }}
-                          />
-                        }
-                        title={model.name || model}
-                        description={
-                          <Space direction="vertical" size="small">
-                            {provider === 'ollama' ? (
-                              <>
-                                <span>大小: {model.size ? `${(model.size / 1024 / 1024 / 1024).toFixed(1)}GB` : '未知'}</span>
-                                <span>修改时间: {model.modified_at ? new Date(model.modified_at).toLocaleDateString() : '未知'}</span>
-                              </>
-                            ) : (
-                              <>
-                                <span>{model.description || 'DeepSeek在线模型'}</span>
-                                <span>上下文: {model.context_length ? `${model.context_length / 1000}K` : '128K'}</span>
-                              </>
-                            )}
-                          </Space>
-                        }
-                      />
-                      {selectedModel === (model.name || model) && (
-                        <CheckCircleOutlined
-                          style={{
-                            position: 'absolute',
-                            top: 10,
-                            right: 10,
-                            fontSize: 24,
-                            color: '#52c41a'
-                          }}
+                {models.map(model => {
+                  const modelName = model.name || model;
+                  const isSelected = selectedModels.includes(modelName);
+
+                  return (
+                    <Col span={8} key={modelName}>
+                      <Card
+                        hoverable
+                        className={`model-card ${isSelected ? 'selected' : ''}`}
+                        onClick={() => {
+                          if (batchMode) {
+                            const newSelection = isSelected
+                              ? selectedModels.filter(m => m !== modelName)
+                              : [...selectedModels, modelName];
+                            handleModelSelect(newSelection);
+                          } else {
+                            handleModelSelect([modelName]);
+                          }
+                        }}
+                      >
+                        <Card.Meta
+                          avatar={
+                            <Avatar
+                              icon={provider === 'deepseek' ? <CloudOutlined /> : <ApiOutlined />}
+                              size={48}
+                              style={{ backgroundColor: provider === 'deepseek' ? '#722ed1' : '#1890ff' }}
+                            />
+                          }
+                          title={modelName}
+                          description={
+                            <Space direction="vertical" size="small">
+                              {provider === 'ollama' ? (
+                                <>
+                                  <span>大小: {model.size ? `${(model.size / 1024 / 1024 / 1024).toFixed(1)}GB` : '未知'}</span>
+                                  <span>修改时间: {model.modified_at ? new Date(model.modified_at).toLocaleDateString() : '未知'}</span>
+                                </>
+                              ) : (
+                                <>
+                                  <span>{model.description || 'DeepSeek在线模型'}</span>
+                                  <span>上下文: {model.context_length ? `${model.context_length / 1000}K` : '128K'}</span>
+                                </>
+                              )}
+                            </Space>
+                          }
                         />
-                      )}
-                    </Card>
-                  </Col>
-                ))}
+                        {isSelected && (
+                          <CheckCircleOutlined
+                            style={{
+                              position: 'absolute',
+                              top: 10,
+                              right: 10,
+                              fontSize: 24,
+                              color: '#52c41a'
+                            }}
+                          />
+                        )}
+                      </Card>
+                    </Col>
+                  );
+                })}
               </Row>
+
+              {selectedModels.length > 0 && (
+                <Alert
+                  message={`已选择 ${selectedModels.length} 个模型`}
+                  description={selectedModels.join(', ')}
+                  type="success"
+                  showIcon
+                />
+              )}
             </Space>
           </Card>
         );
@@ -428,9 +576,14 @@ const startEvaluation = async () => {
       case 1:
         return (
           <Card title="选择评测数据集" extra={
-            <Button icon={<UploadOutlined />} onClick={() => setUploadModalVisible(true)}>
-              上传数据集
-            </Button>
+            <Space>
+              <Button icon={<UploadOutlined />} onClick={() => setUploadModalVisible(true)}>
+                上传数据集
+              </Button>
+              <Button icon={<ReloadOutlined />} onClick={loadInitialData}>
+                刷新
+              </Button>
+            </Space>
           }>
             <Space direction="vertical" style={{ width: '100%' }} size="large">
               <div>
@@ -481,6 +634,26 @@ const startEvaluation = async () => {
                     key: 'description',
                     ellipsis: true,
                   },
+                  {
+                    title: '操作',
+                    key: 'action',
+                    width: 100,
+                    render: (_, record) => (
+                      <Space size="small">
+                        <Tooltip title="预览数据集">
+                          <Button
+                            type="link"
+                            size="small"
+                            icon={<InfoCircleOutlined />}
+                            onClick={() => {
+                              // TODO: 实现预览功能
+                              message.info('预览功能开发中');
+                            }}
+                          />
+                        </Tooltip>
+                      </Space>
+                    ),
+                  },
                 ]}
                 rowKey="id"
                 pagination={false}
@@ -495,101 +668,160 @@ const startEvaluation = async () => {
           </Card>
         );
 
-case 2:
-    return (
-      <Card title="评测进度">
-        {!taskProgress ? (
-          <div style={{ textAlign: 'center', padding: 50 }}>
-            <Spin size="large" tip="准备开始评测..." />
-          </div>
-        ) : (
-          <Space direction="vertical" style={{ width: '100%' }} size="large">
-            {/* 添加监控组件 - 这是新增的部分 */}
-            {taskProgress.status === 'running' && (
-              <EvaluationMonitor monitorData={monitorData} />
+      case 2:
+        return (
+          <Card title="评测进度">
+            {currentTasks.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: 50 }}>
+                <Spin size="large" tip="准备开始评测..." />
+              </div>
+            ) : (
+              <Space direction="vertical" style={{ width: '100%' }} size="large">
+                {/* 单任务模式显示监控组件 */}
+                {currentTasks.length === 1 && taskProgress[currentTasks[0].task_id]?.status === 'running' && (
+                  <EvaluationMonitor monitorData={monitorData} />
+                )}
+
+                {/* 任务列表 */}
+                <Table
+                  dataSource={currentTasks}
+                  columns={[
+                    {
+                      title: '任务ID',
+                      dataIndex: 'task_id',
+                      key: 'task_id',
+                      width: 100,
+                    },
+                    {
+                      title: '模型',
+                      key: 'model',
+                      render: (_, task) => {
+                        const progress = taskProgress[task.task_id];
+                        return progress?.task?.model_name || '-';
+                      },
+                    },
+                    {
+                      title: '状态',
+                      key: 'status',
+                      render: (_, task) => {
+                        const progress = taskProgress[task.task_id];
+                        const status = progress?.status || 'pending';
+                        return (
+                          <Badge
+                            status={
+                              status === 'running' ? 'processing' :
+                              status === 'completed' ? 'success' :
+                              status === 'failed' ? 'error' : 'default'
+                            }
+                            text={
+                              status === 'running' ? '运行中' :
+                              status === 'completed' ? '已完成' :
+                              status === 'failed' ? '失败' : '等待中'
+                            }
+                          />
+                        );
+                      },
+                    },
+                    {
+                      title: '进度',
+                      key: 'progress',
+                      render: (_, task) => {
+                        const progress = taskProgress[task.task_id];
+                        return (
+                          <Progress
+                            percent={progress?.progress || 0}
+                            status={
+                              progress?.status === 'failed' ? 'exception' :
+                              progress?.status === 'completed' ? 'success' : 'active'
+                            }
+                            size="small"
+                          />
+                        );
+                      },
+                    },
+                    {
+                      title: '操作',
+                      key: 'action',
+                      render: (_, task) => {
+                        const progress = taskProgress[task.task_id];
+                        const results = taskResults[task.task_id];
+
+                        return (
+                          <Space size="small">
+                            {progress?.status === 'running' && (
+                              <Button
+                                size="small"
+                                danger
+                                onClick={() => cancelTask(task.task_id)}
+                              >
+                                取消
+                              </Button>
+                            )}
+                            {results && (
+                              <Button
+                                size="small"
+                                type="primary"
+                                onClick={() => viewDetailedResults(task.task_id)}
+                              >
+                                查看结果
+                              </Button>
+                            )}
+                          </Space>
+                        );
+                      },
+                    },
+                  ]}
+                  rowKey="task_id"
+                  pagination={false}
+                  size="small"
+                />
+
+                {/* 错误信息 */}
+                {Object.entries(taskProgress).map(([taskId, progress]) => {
+                  if (progress?.status === 'failed' && progress?.error_message) {
+                    return (
+                      <Alert
+                        key={taskId}
+                        message={`任务 ${taskId} 失败`}
+                        description={progress.error_message}
+                        type="error"
+                        showIcon
+                        closable
+                      />
+                    );
+                  }
+                  return null;
+                })}
+
+                {/* 完成状态 */}
+                {Object.values(taskProgress).every(p => p?.status === 'completed') && (
+                  <Alert
+                    message="所有任务已完成"
+                    type="success"
+                    showIcon
+                    action={
+                      <Button
+                        size="small"
+                        type="primary"
+                        onClick={() => {
+                          setCurrentStep(0);
+                          setCurrentTasks([]);
+                          setTaskProgress({});
+                          setTaskResults({});
+                          setSelectedModels([]);
+                          setSelectedDatasets([]);
+                        }}
+                      >
+                        开始新评测
+                      </Button>
+                    }
+                  />
+                )}
+              </Space>
             )}
+          </Card>
+        );
 
-            <Alert
-              message="评测任务信息"
-              description={
-                <Descriptions column={2} size="small">
-                  <Descriptions.Item label="任务ID">{currentTask?.task_id}</Descriptions.Item>
-                  <Descriptions.Item label="模型">{selectedModel}</Descriptions.Item>
-                  <Descriptions.Item label="服务提供商">{provider === 'deepseek' ? 'DeepSeek API' : 'Ollama本地'}</Descriptions.Item>
-                  <Descriptions.Item label="数据集数量">{selectedDatasets.length}</Descriptions.Item>
-                  <Descriptions.Item label="状态">
-                    <Badge
-                      status={
-                        taskProgress.status === 'running' ? 'processing' :
-                        taskProgress.status === 'completed' ? 'success' :
-                        taskProgress.status === 'failed' ? 'error' : 'default'
-                      }
-                      text={
-                        taskProgress.status === 'running' ? '运行中' :
-                        taskProgress.status === 'completed' ? '已完成' :
-                        taskProgress.status === 'failed' ? '失败' : '等待中'
-                      }
-                    />
-                  </Descriptions.Item>
-                </Descriptions>
-              }
-              type="info"
-            />
-
-            <Progress
-              percent={taskProgress.progress || 0}
-              status={
-                taskProgress.status === 'failed' ? 'exception' :
-                taskProgress.status === 'completed' ? 'success' : 'active'
-              }
-            />
-
-            {taskProgress.status === 'failed' && taskProgress.error_message && (
-              <Alert
-                message="评测失败"
-                description={taskProgress.error_message}
-                type="error"
-                showIcon
-              />
-            )}
-
-            {taskResults && (
-              <Alert
-                message="评测完成"
-                description={
-                  <Space direction="vertical">
-                    <p>评测已完成，整体{taskResults.summary.overall_status === 'passed' ? '通过' : '未通过'}</p>
-                    <Button type="primary" onClick={viewDetailedResults}>
-                      查看详细结果
-                    </Button>
-                  </Space>
-                }
-                type="success"
-                showIcon
-              />
-            )}
-
-            <Space>
-              {taskProgress.status === 'running' && (
-                <Button danger onClick={cancelTask}>
-                  取消任务
-                </Button>
-              )}
-              {taskProgress.status === 'completed' && (
-                <Button type="primary" onClick={() => {
-                  setCurrentStep(0);
-                  setCurrentTask(null);
-                  setTaskProgress(null);
-                  setTaskResults(null);
-                }}>
-                  开始新评测
-                </Button>
-              )}
-            </Space>
-          </Space>
-        )}
-      </Card>
-    );
       default:
         return null;
     }
@@ -617,7 +849,7 @@ case 2:
             <Button
               type="primary"
               disabled={
-                (currentStep === 0 && !selectedModel) ||
+                (currentStep === 0 && selectedModels.length === 0) ||
                 (currentStep === 1 && selectedDatasets.length === 0)
               }
               onClick={() => {
@@ -627,6 +859,7 @@ case 2:
                   setCurrentStep(currentStep + 1);
                 }
               }}
+              loading={loading}
             >
               {currentStep === 1 ? '开始评测' : '下一步'}
             </Button>
@@ -715,6 +948,80 @@ case 2:
                 setUploadModalVisible(false);
                 uploadForm.resetFields();
               }}>
+                取消
+              </Button>
+            </Space>
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* 评测配置弹窗 */}
+      <Modal
+        title="评测配置"
+        visible={configModalVisible}
+        onCancel={() => setConfigModalVisible(false)}
+        footer={null}
+        width={600}
+      >
+        <Form
+          form={configForm}
+          layout="vertical"
+          onFinish={handleConfigSave}
+          initialValues={evaluationConfig}
+        >
+          <Form.Item
+            name="max_samples"
+            label="每个数据集最大样本数"
+            extra="限制每个数据集使用的样本数量"
+          >
+            <Input type="number" min={1} max={1000} />
+          </Form.Item>
+
+          <Form.Item
+            name="temperature"
+            label="生成温度"
+            extra="建议评测时使用0.0以获得确定性结果"
+          >
+            <Input type="number" min={0} max={2} step={0.1} />
+          </Form.Item>
+
+          <Form.Item
+            name="max_out_len"
+            label="最大输出长度"
+          >
+            <Input type="number" min={128} max={4096} />
+          </Form.Item>
+
+          <Form.Item
+            name="max_workers"
+            label="并发工作线程数"
+            extra="增加并发数可以加快评测速度"
+          >
+            <Input type="number" min={1} max={16} />
+          </Form.Item>
+
+          <Form.Item
+            name="auto_analyze"
+            valuePropName="checked"
+          >
+            <Checkbox>完成后自动分析结果</Checkbox>
+          </Form.Item>
+
+          <Form.Item
+            name="notify_on_complete"
+            valuePropName="checked"
+          >
+            <Checkbox>完成后发送通知</Checkbox>
+          </Form.Item>
+
+          <Divider />
+
+          <Form.Item>
+            <Space>
+              <Button type="primary" htmlType="submit">
+                保存配置
+              </Button>
+              <Button onClick={() => setConfigModalVisible(false)}>
                 取消
               </Button>
             </Space>

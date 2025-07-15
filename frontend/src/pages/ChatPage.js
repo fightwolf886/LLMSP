@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Layout, Input, Button, Select, List, Card, Avatar,
   Space, Divider, Modal, message, Spin, Empty, Tag, Radio
@@ -20,76 +20,86 @@ const ChatPage = () => {
   const [currentConversation, setCurrentConversation] = useState(null);
   const [messages, setMessages] = useState([]);
   const [inputMessage, setInputMessage] = useState('');
-  const [selectedModel, setSelectedModel] = useState('deepseek-R1:14b');
+  const [selectedModel, setSelectedModel] = useState('');
   const [models, setModels] = useState([]);
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
-  const [provider, setProvider] = useState('ollama'); // 添加provider状态
-  const [config, setConfig] = useState(null); // 添加配置状态
+  const [provider, setProvider] = useState(''); // 初始为空
+  const [config, setConfig] = useState(null);
   const messagesEndRef = useRef(null);
 
+  // 使用useCallback优化函数
+  const scrollToBottom = useCallback(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
+
+  // 加载配置和默认provider
   useEffect(() => {
-    loadConfig();
-    loadModels();
+    const initialize = async () => {
+      try {
+        const res = await chatAPI.getConfig();
+        setConfig(res);
+        // 设置默认provider
+        if (res.default_provider) {
+          setProvider(res.default_provider);
+          // 根据provider设置默认模型
+          if (res.default_provider === 'deepseek' && res.deepseek?.default_model) {
+            setSelectedModel(res.deepseek.default_model);
+          } else if (res.ollama?.default_model) {
+            setSelectedModel(res.ollama.default_model);
+          }
+        }
+      } catch (error) {
+        console.error('加载配置失败:', error);
+      }
+    };
+    initialize();
     loadConversations();
   }, []);
 
+  // 当provider改变时，重新加载模型列表
   useEffect(() => {
-    // 当provider改变时，重新加载模型列表
-    loadModels();
+    if (provider) {
+      loadModels();
+    }
   }, [provider]);
 
+  // 优化滚动
   useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const loadConfig = async () => {
-    try {
-      const res = await chatAPI.getConfig();
-      setConfig(res);
-      // 设置默认provider
-      if (res.default_provider) {
-        setProvider(res.default_provider);
-      }
-      // 根据provider设置默认模型
-      if (res.default_provider === 'deepseek' && res.deepseek?.default_model) {
-        setSelectedModel(res.deepseek.default_model);
-      } else if (res.ollama?.default_model) {
-        setSelectedModel(res.ollama.default_model);
-      }
-    } catch (error) {
-      console.error('加载配置失败:', error);
+    if (messages.length > 0) {
+      scrollToBottom();
     }
-  };
+  }, [messages, scrollToBottom]);
 
-  const loadModels = async () => {
+  const loadModels = useCallback(async () => {
+    if (!provider) return;
+
     try {
       const res = await chatAPI.getModels(provider);
       setModels(res.models || []);
 
       // 如果当前选中的模型不在列表中，选择默认模型
-      if (res.default_model && !res.models.find(m => m.name === selectedModel)) {
+      if (res.default_model && !res.models.find(m =>
+        (typeof m === 'string' ? m : m.name) === selectedModel
+      )) {
         setSelectedModel(res.default_model);
       }
     } catch (error) {
       message.error('加载模型列表失败');
+      setModels([]);
     }
-  };
+  }, [provider, selectedModel]);
 
-  const loadConversations = async () => {
+  const loadConversations = useCallback(async () => {
     try {
       const res = await chatAPI.getConversations();
       setConversations(res.results || []);
     } catch (error) {
       message.error('加载会话列表失败');
     }
-  };
+  }, []);
 
-  const loadConversationMessages = async (conversationId) => {
+  const loadConversationMessages = useCallback(async (conversationId) => {
     try {
       setLoading(true);
       const res = await chatAPI.getConversation(conversationId);
@@ -100,9 +110,9 @@ const ChatPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const createNewConversation = async () => {
+  const createNewConversation = useCallback(async () => {
     try {
       const res = await chatAPI.createConversation({
         title: '新对话',
@@ -113,9 +123,9 @@ const ChatPage = () => {
     } catch (error) {
       message.error('创建会话失败');
     }
-  };
+  }, [loadConversations]);
 
-  const sendMessage = async () => {
+  const sendMessage = useCallback(async () => {
     if (!inputMessage.trim()) {
       message.warning('请输入消息');
       return;
@@ -159,7 +169,7 @@ const ChatPage = () => {
     } finally {
       setSending(false);
     }
-  };
+  }, [inputMessage, currentConversation, selectedModel, provider, loadConversations]);
 
   const clearConversation = () => {
     Modal.confirm({
@@ -198,13 +208,25 @@ const ChatPage = () => {
     });
   };
 
-  const formatTime = (dateString) => {
+  // 切换Provider
+  const handleProviderChange = useCallback(async (newProvider) => {
+    setProvider(newProvider);
+    // 更新默认配置
+    try {
+      await chatAPI.updateConfig({ default_provider: newProvider });
+      message.success(`已切换到 ${newProvider === 'ollama' ? 'Ollama本地模型' : 'DeepSeek API'}`);
+    } catch (error) {
+      message.error('切换失败');
+    }
+  }, []);
+
+  const formatTime = useCallback((dateString) => {
     const date = new Date(dateString);
     return date.toLocaleTimeString('zh-CN', {
       hour: '2-digit',
       minute: '2-digit'
     });
-  };
+  }, []);
 
   const renderMessage = (message) => {
     const isUser = message.role === 'user';
@@ -289,7 +311,7 @@ const ChatPage = () => {
         <div className="chat-header">
           <Space>
             <span>AI服务：</span>
-            <Radio.Group value={provider} onChange={(e) => setProvider(e.target.value)}>
+            <Radio.Group value={provider} onChange={(e) => handleProviderChange(e.target.value)}>
               <Radio.Button value="ollama">
                 <ApiOutlined /> Ollama本地
               </Radio.Button>
@@ -306,22 +328,28 @@ const ChatPage = () => {
               onChange={setSelectedModel}
               style={{ width: 250 }}
               placeholder="选择模型"
+              loading={!models.length && provider}
             >
-              {models.map(model => (
-                <Option key={model.name || model} value={model.name || model}>
-                  {provider === 'deepseek' ? (
-                    <Space>
-                      <CloudOutlined />
-                      {model.name || model} - {model.description || '在线模型'}
-                    </Space>
-                  ) : (
-                    <Space>
-                      <ApiOutlined />
-                      {model.name || model} ({model.size ? `${(model.size / 1024 / 1024 / 1024).toFixed(1)}GB` : '本地'})
-                    </Space>
-                  )}
-                </Option>
-              ))}
+              {models.map(model => {
+                const modelName = typeof model === 'string' ? model : model.name;
+                const modelData = typeof model === 'string' ? { name: model } : model;
+
+                return (
+                  <Option key={modelName} value={modelName}>
+                    {provider === 'deepseek' ? (
+                      <Space>
+                        <CloudOutlined />
+                        {modelName} - {modelData.description || '在线模型'}
+                      </Space>
+                    ) : (
+                      <Space>
+                        <ApiOutlined />
+                        {modelName} ({modelData.size ? `${(modelData.size / 1024 / 1024 / 1024).toFixed(1)}GB` : '本地'})
+                      </Space>
+                    )}
+                  </Option>
+                );
+              })}
             </Select>
           </Space>
 
