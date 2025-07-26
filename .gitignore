@@ -3,12 +3,11 @@
 *.pyc
 __pycache__
 /backend/chat/migrations/__pycache__
-/backend/backend/__pycache__
 backend/evaluation/data/*
 
 backend/evaluation/outputs/*
 backend/evaluation/tmp/*
 backend/evaluation/task_logs/*
 backend/evaluation/.cache/*
-backend/logs
+backend/logs/*
 backend/outputs
