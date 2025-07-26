@@ -9235,3 +9235,137 @@ WARNING 2025-07-15 21:05:45,500 log Not Found: /api/evaluation/tasks/check_setup
 WARNING 2025-07-15 21:05:45,500 basehttp "GET /api/evaluation/tasks/check_setup/ HTTP/1.1" 404 25
 INFO 2025-07-15 21:05:51,044 deepseek_service DeepSeek API health check: healthy
 INFO 2025-07-15 21:05:51,044 basehttp "GET /api/chat/models/health_check/?provider=deepseek HTTP/1.1" 200 129
+INFO 2025-07-25 16:03:19,577 autoreload Watching for file changes with StatReloader
+INFO 2025-07-25 16:05:46,328 autoreload Watching for file changes with StatReloader
+ERROR 2025-07-25 16:05:50,454 log Invalid HTTP_HOST header: '10.61.23.153:8000'. You may need to add '10.61.23.153' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/liang/miniconda3/envs/web/lib/python3.10/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/home/liang/miniconda3/envs/web/lib/python3.10/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+  File "/home/liang/miniconda3/envs/web/lib/python3.10/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+  File "/home/liang/miniconda3/envs/web/lib/python3.10/site-packages/django/http/request.py", line 202, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '10.61.23.153:8000'. You may need to add '10.61.23.153' to ALLOWED_HOSTS.
+WARNING 2025-07-25 16:05:50,456 basehttp "GET / HTTP/1.1" 400 12700
+ERROR 2025-07-25 16:05:51,550 log Invalid HTTP_HOST header: '10.61.23.153:8000'. You may need to add '10.61.23.153' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/liang/miniconda3/envs/web/lib/python3.10/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/home/liang/miniconda3/envs/web/lib/python3.10/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+  File "/home/liang/miniconda3/envs/web/lib/python3.10/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+  File "/home/liang/miniconda3/envs/web/lib/python3.10/site-packages/django/http/request.py", line 202, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '10.61.23.153:8000'. You may need to add '10.61.23.153' to ALLOWED_HOSTS.
+WARNING 2025-07-25 16:05:51,551 basehttp "GET /favicon.ico HTTP/1.1" 400 12622
+ERROR 2025-07-25 16:06:53,390 log Invalid HTTP_HOST header: '10.61.23.153:8000'. You may need to add '10.61.23.153' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/liang/miniconda3/envs/web/lib/python3.10/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/home/liang/miniconda3/envs/web/lib/python3.10/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+  File "/home/liang/miniconda3/envs/web/lib/python3.10/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+  File "/home/liang/miniconda3/envs/web/lib/python3.10/site-packages/django/http/request.py", line 202, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '10.61.23.153:8000'. You may need to add '10.61.23.153' to ALLOWED_HOSTS.
+WARNING 2025-07-25 16:06:53,391 basehttp "GET /api/evaluation/datasets/?is_active=true HTTP/1.1" 400 12640
+ERROR 2025-07-25 16:07:21,784 log Invalid HTTP_HOST header: '10.61.23.153:8000'. You may need to add '10.61.23.153' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/liang/miniconda3/envs/web/lib/python3.10/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/home/liang/miniconda3/envs/web/lib/python3.10/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+  File "/home/liang/miniconda3/envs/web/lib/python3.10/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+  File "/home/liang/miniconda3/envs/web/lib/python3.10/site-packages/django/http/request.py", line 202, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '10.61.23.153:8000'. You may need to add '10.61.23.153' to ALLOWED_HOSTS.
+WARNING 2025-07-25 16:07:21,786 basehttp "GET /api/evaluation/datasets/ HTTP/1.1" 400 12742
+ERROR 2025-07-25 16:07:22,880 log Invalid HTTP_HOST header: '10.61.23.153:8000'. You may need to add '10.61.23.153' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/liang/miniconda3/envs/web/lib/python3.10/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/home/liang/miniconda3/envs/web/lib/python3.10/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+  File "/home/liang/miniconda3/envs/web/lib/python3.10/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+  File "/home/liang/miniconda3/envs/web/lib/python3.10/site-packages/django/http/request.py", line 202, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '10.61.23.153:8000'. You may need to add '10.61.23.153' to ALLOWED_HOSTS.
+WARNING 2025-07-25 16:07:22,881 basehttp "GET /favicon.ico HTTP/1.1" 400 12624
+INFO 2025-07-25 16:12:20,268 autoreload Watching for file changes with StatReloader
+INFO 2025-07-25 16:12:24,533 basehttp "GET /api/evaluation/datasets/ HTTP/1.1" 200 371
+WARNING 2025-07-25 16:12:24,794 log Not Found: /favicon.ico
+WARNING 2025-07-25 16:12:24,794 basehttp "GET /favicon.ico HTTP/1.1" 404 1052
+INFO 2025-07-25 16:12:30,401 basehttp "GET /api/evaluation/datasets/?is_active=true HTTP/1.1" 200 389
+INFO 2025-07-25 16:14:39,646 basehttp "GET /api/evaluation/datasets/?is_active=true HTTP/1.1" 200 334
+INFO 2025-07-25 16:14:50,502 basehttp "GET /api/evaluation/datasets/?is_active=true HTTP/1.1" 200 383
+INFO 2025-07-25 16:16:33,716 basehttp code 400, message Bad request version ('À\x13À')
+ERROR 2025-07-25 16:16:33,717 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-07-25 16:17:28,988 basehttp "GET /api/evaluation/configs/ HTTP/1.1" 200 461
+WARNING 2025-07-25 16:19:40,908 log Method Not Allowed: /api/evaluation/configs/upload/
+WARNING 2025-07-25 16:19:40,909 basehttp "GET /api/evaluation/configs/upload/ HTTP/1.1" 405 45
+INFO 2025-07-25 16:19:45,199 basehttp "POST /api/evaluation/configs/upload/ HTTP/1.1" 201 169
+INFO 2025-07-25 16:24:02,717 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 209
+INFO 2025-07-25 16:29:42,842 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 16:34:14,203 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 16:48:38,955 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 17:06:06,634 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 17:15:33,528 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 17:16:32,308 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 17:25:34,431 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 17:26:51,540 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 17:29:45,725 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 17:32:29,040 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 17:39:29,710 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 17:42:40,884 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 17:47:03,645 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 17:50:34,617 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 17:52:20,697 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 17:54:09,129 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 17:58:05,790 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 18:01:08,248 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 18:04:18,365 autoreload Watching for file changes with StatReloader
+INFO 2025-07-25 18:04:23,849 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 18:11:40,454 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 18:13:49,896 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 18:15:07,494 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 18:16:44,085 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 18:16:54,834 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 18:20:49,214 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 18:23:38,830 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 18:30:43,357 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 18:32:01,991 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 18:32:49,398 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 18:37:52,282 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 18:38:37,148 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 18:43:46,114 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 18:46:08,838 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 22:25:49,836 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 22:27:07,317 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 22:31:51,834 autoreload /home/liang/Desktop/LLMSP/backend/evaluation/services/evaluation_service.py changed, reloading.
+INFO 2025-07-25 22:31:52,401 autoreload Watching for file changes with StatReloader
+INFO 2025-07-25 22:32:01,664 autoreload /home/liang/Desktop/LLMSP/backend/evaluation/services/evaluation_service.py changed, reloading.
+INFO 2025-07-25 22:32:02,047 autoreload Watching for file changes with StatReloader
+INFO 2025-07-25 22:32:08,878 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 22:32:34,068 autoreload Watching for file changes with StatReloader
+INFO 2025-07-25 22:32:39,055 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 22:32:57,526 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 22:35:42,733 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 22:52:04,631 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-25 22:56:49,813 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-26 09:58:28,795 basehttp - Broken pipe from ('10.60.112.145', 7522)
+INFO 2025-07-26 10:37:32,899 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-26 10:48:31,210 autoreload /home/liang/Desktop/LLMSP/backend/evaluation/services/evaluation_service.py changed, reloading.
+INFO 2025-07-26 10:48:31,865 autoreload Watching for file changes with StatReloader
+INFO 2025-07-26 10:48:36,319 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-26 10:54:45,003 autoreload /home/liang/Desktop/LLMSP/backend/evaluation/services/evaluation_service.py changed, reloading.
+INFO 2025-07-26 10:54:45,821 autoreload Watching for file changes with StatReloader
+INFO 2025-07-26 10:55:16,162 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-26 11:19:18,531 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-26 11:33:01,099 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168
+INFO 2025-07-26 11:38:21,897 basehttp "POST /api/evaluation/tasks/create_task/ HTTP/1.1" 201 168

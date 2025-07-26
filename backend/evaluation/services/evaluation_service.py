@@ -11,6 +11,7 @@ from typing import Dict, Optional, Callable, List
 from django.conf import settings
 from django.core.cache import cache
 import sys
+
 logger = logging.getLogger(__name__)
 
 
@@ -19,7 +20,7 @@ class EvaluationService:
 
     def __init__(self):
         self.base_dir = Path(settings.BASE_DIR)
-        self.evaluation_dir = self.base_dir / 'evaluation'  # 添加这个
+        self.evaluation_dir = self.base_dir / 'evaluation'
         self.opencompass_path = self.evaluation_dir / 'opencompass'
         self.run_script = self.evaluation_dir / 'run.py'
         # OpenCompass默认输出到 outputs/default/
@@ -69,25 +70,42 @@ class EvaluationService:
             # 设置环境变量
             env = os.environ.copy()
 
-            # 重要：调整PYTHONPATH的顺序，确保系统包优先
+            # 重要：调整PYTHONPATH的顺序，确保正确的导入路径
             pythonpath_parts = []
 
-            # 1. 首先添加原始的PYTHONPATH（如果有）
+            # 1. 添加 evaluation 目录作为第一优先级
+            # 这样 opencompass 可以作为一个正确的 Python 包被导入
+            pythonpath_parts.append(str(self.evaluation_dir))
+
+            # 2. 如果有原始的 PYTHONPATH，添加它
             if 'PYTHONPATH' in env:
                 pythonpath_parts.append(env['PYTHONPATH'])
 
-            # 2. 添加 site-packages 路径（确保系统包优先）
+            # 3. 添加 site-packages 路径
             import site
             site_packages = site.getsitepackages()
             for sp in site_packages:
                 if os.path.exists(sp):
                     pythonpath_parts.append(sp)
 
-            # 3. 最后才添加 opencompass 路径
-            pythonpath_parts.append(str(self.opencompass_path))
-
             # 设置新的 PYTHONPATH
             env['PYTHONPATH'] = os.pathsep.join(pythonpath_parts)
+
+            # 设置 OpenCompass 相关的环境变量
+            # 这可能有助于 OpenCompass 正确找到配置文件
+            env['OPENCOMPASS_ROOT'] = str(self.opencompass_path)
+            env['OPENCOMPASS_CONFIG_ROOT'] = str(self.opencompass_path / 'configs')
+
+            # 添加 evaluation 目录到 sys.path
+            # 这样 opencompass 可以作为模块被正确导入
+            init_code = f"""
+import sys
+import os
+evaluation_dir = '{str(self.evaluation_dir)}'
+if evaluation_dir not in sys.path:
+    sys.path.insert(0, evaluation_dir)
+"""
+            env['PYTHONPATH'] = str(self.evaluation_dir) + os.pathsep + env.get('PYTHONPATH', '')
 
             # 添加一个标志，让 run.py 知道是从程序运行的
             env['OPENCOMPASS_RUN_FROM_SERVICE'] = '1'
@@ -101,9 +119,11 @@ class EvaluationService:
             # 记录详细信息
             logger.info(f"Task ID: {task_id}")
             logger.info(f"Running command: {' '.join(cmd)}")
-            logger.info(f"Working directory: {self.base_dir}")  # 改为使用 base_dir
+            logger.info(f"Working directory: {self.base_dir}")
             logger.info(f"Config file: {config_path_absolute}")
             logger.info(f"PYTHONPATH: {env.get('PYTHONPATH', '')}")
+            logger.info(f"OPENCOMPASS_ROOT: {env.get('OPENCOMPASS_ROOT', '')}")
+            logger.info(f"OPENCOMPASS_CONFIG_ROOT: {env.get('OPENCOMPASS_CONFIG_ROOT', '')}")
 
             # 创建调试信息文件
             debug_file = self.task_logs_dir / f'task_{task_id}_debug.log'
@@ -113,9 +133,37 @@ class EvaluationService:
                 df.write(f"Working directory: {self.base_dir}\n")
                 df.write(f"Config file: {config_path_absolute}\n")
                 df.write(f"PYTHONPATH: {env.get('PYTHONPATH', '')}\n")
+                df.write(f"OPENCOMPASS_ROOT: {env.get('OPENCOMPASS_ROOT', '')}\n")
+                df.write(f"OPENCOMPASS_CONFIG_ROOT: {env.get('OPENCOMPASS_CONFIG_ROOT', '')}\n")
                 df.write(f"Python executable: {sys.executable}\n")
                 df.write(f"Run script exists: {self.run_script.exists()}\n")
                 df.write(f"OpenCompass path exists: {self.opencompass_path.exists()}\n")
+
+                # 检查 configs 目录结构
+                configs_path = self.opencompass_path / 'configs'
+                df.write(f"\nConfigs path exists: {configs_path.exists()}\n")
+                if configs_path.exists():
+                    df.write(f"Configs path: {configs_path}\n")
+                    # 列出 datasets 目录
+                    datasets_path = configs_path / 'datasets'
+                    if datasets_path.exists():
+                        df.write(f"Datasets path exists: {datasets_path.exists()}\n")
+                        df.write(f"Datasets subdirs: {[d.name for d in datasets_path.iterdir() if d.is_dir()][:10]}\n")
+
+                # 列出 opencompass 目录结构以便调试
+                df.write("\nOpenCompass directory structure:\n")
+                if self.opencompass_path.exists():
+                    for root, dirs, files in os.walk(self.opencompass_path):
+                        level = root.replace(str(self.opencompass_path), '').count(os.sep)
+                        if level > 3:  # 限制深度
+                            continue
+                        indent = ' ' * 2 * level
+                        df.write(f"{indent}{os.path.basename(root)}/\n")
+                        subindent = ' ' * 2 * (level + 1)
+                        # 只显示关键文件
+                        for file in files[:5]:
+                            if file.endswith(('.py', '.json', '.yaml')):
+                                df.write(f"{subindent}{file}\n")
 
             # 运行评测
             with open(log_file, 'w', encoding='utf-8') as f:
@@ -128,14 +176,14 @@ class EvaluationService:
                 f.write("=" * 50 + "\n\n")
                 f.flush()
 
-                # 重要改变：在 base_dir 而不是 evaluation_dir 下运行
+                # 在 base_dir 下运行
                 process = subprocess.Popen(
                     cmd,
                     stdout=f,
                     stderr=subprocess.STDOUT,
                     text=True,
                     env=env,
-                    cwd=str(self.base_dir),  # 改为在项目根目录运行
+                    cwd=str(self.base_dir),
                     bufsize=1  # 行缓冲
                 )
 
@@ -168,7 +216,7 @@ class EvaluationService:
 
                 # 查找包含错误关键词的行
                 error_summary_lines = []
-                keywords = ['error', 'exception', 'traceback', 'failed', 'import']
+                keywords = ['error', 'exception', 'traceback', 'failed', 'import', 'ConfigParsingError', 'not found']
 
                 for i, line in enumerate(error_lines):
                     if any(keyword in line.lower() for keyword in keywords):
@@ -202,6 +250,13 @@ class EvaluationService:
 
             # 解析结果
             results = self._parse_results_from_work_dir(actual_work_dir)
+
+            # 更新任务的工作目录
+            from evaluation.models import EvaluationTask
+            task = EvaluationTask.objects.get(id=task_id)
+            task.work_dir = str(actual_work_dir) if actual_work_dir else None
+            task.log_file = str(log_file)
+            task.save()
 
             return {
                 'work_dir': str(actual_work_dir) if actual_work_dir else None,
@@ -252,24 +307,17 @@ class EvaluationService:
 
                         # 处理不同的路径格式
                         if work_dir_str.startswith('./'):
-                            # 相对于 evaluation 目录的路径
-                            work_dir = self.evaluation_dir / work_dir_str[2:]
+                            # 相对于 base_dir 的路径（因为我们在 base_dir 下运行）
+                            work_dir = self.base_dir / work_dir_str[2:]
                         elif work_dir_str.startswith('../'):
-                            # 相对于 backend 目录的路径
-                            work_dir = self.base_dir / work_dir_str[3:]
+                            # 相对路径
+                            work_dir = self.base_dir / work_dir_str
                         elif os.path.isabs(work_dir_str):
                             # 绝对路径
                             work_dir = Path(work_dir_str)
                         else:
-                            # 其他相对路径，假设相对于 evaluation 目录
-                            work_dir = self.evaluation_dir / work_dir_str
-
-                        # 如果路径不存在，尝试其他可能的位置
-                        if not work_dir.exists():
-                            # 尝试相对于 base_dir
-                            alt_work_dir = self.base_dir / work_dir_str.lstrip('./')
-                            if alt_work_dir.exists():
-                                work_dir = alt_work_dir
+                            # 其他相对路径
+                            work_dir = self.base_dir / work_dir_str
 
                         if work_dir.exists():
                             progress_info['work_dir'] = work_dir
@@ -298,3 +346,136 @@ class EvaluationService:
         except Exception as e:
             logger.warning(f"Failed to parse progress: {e}")
             return None
+
+    def find_latest_work_dir(self, task_id: int) -> Optional[Path]:
+        """查找最新的工作目录"""
+        try:
+            # 在 outputs/default 目录下查找
+            if self.outputs_dir.exists():
+                # 获取所有子目录
+                subdirs = [d for d in self.outputs_dir.iterdir() if d.is_dir()]
+
+                # 按修改时间排序
+                subdirs.sort(key=lambda x: x.stat().st_mtime, reverse=True)
+
+                # 返回最新的目录
+                if subdirs:
+                    return subdirs[0]
+
+            return None
+        except Exception as e:
+            logger.warning(f"Failed to find latest work dir: {e}")
+            return None
+
+    def _parse_results_from_work_dir(self, work_dir: Optional[Path]) -> Optional[Dict]:
+        """从工作目录解析评测结果"""
+        if not work_dir or not work_dir.exists():
+            return None
+
+        try:
+            # 查找结果文件
+            # OpenCompass 通常会生成 summary 文件
+            summary_files = list(work_dir.glob("**/summary*.json"))
+
+            if summary_files:
+                # 读取最新的 summary 文件
+                latest_summary = max(summary_files, key=lambda x: x.stat().st_mtime)
+
+                with open(latest_summary, 'r', encoding='utf-8') as f:
+                    return json.load(f)
+
+            # 如果没有 summary 文件，查找其他结果文件
+            result_files = list(work_dir.glob("**/*result*.json"))
+
+            if result_files:
+                results = {}
+                for result_file in result_files:
+                    try:
+                        with open(result_file, 'r', encoding='utf-8') as f:
+                            data = json.load(f)
+                            results[result_file.stem] = data
+                    except:
+                        pass
+
+                return results if results else None
+
+            return None
+
+        except Exception as e:
+            logger.warning(f"Failed to parse results from {work_dir}: {e}")
+            return None
+
+    def get_task_work_dir(self, task):
+        """获取任务的工作目录"""
+        if task.work_dir:
+            work_dir = Path(task.work_dir)
+            if work_dir.exists():
+                return work_dir
+
+        # 如果没有记录工作目录，尝试查找
+        return self.find_latest_work_dir(task.id)
+
+    def get_task_files(self, work_dir: str) -> Dict[str, List[Dict]]:
+        """获取任务目录下的文件列表"""
+        work_path = Path(work_dir)
+        files = {
+            'logs': [],
+            'results': [],
+            'configs': [],
+            'others': []
+        }
+
+        if not work_path.exists():
+            return files
+
+        for file_path in work_path.rglob('*'):
+            if file_path.is_file():
+                relative_path = file_path.relative_to(work_path)
+                file_info = {
+                    'name': file_path.name,
+                    'path': str(relative_path),
+                    'size': file_path.stat().st_size,
+                    'modified': file_path.stat().st_mtime
+                }
+
+                if file_path.suffix == '.log':
+                    files['logs'].append(file_info)
+                elif file_path.suffix in ['.json', '.csv'] and any(
+                        keyword in file_path.name.lower() for keyword in ['result', 'summary', 'score']):
+                    files['results'].append(file_info)
+                elif file_path.suffix == '.py':
+                    files['configs'].append(file_info)
+                else:
+                    files['others'].append(file_info)
+
+        return files
+
+    def save_results(self, task, results):
+        """保存评测结果到数据库"""
+        from evaluation.models import EvaluationResult
+        from .result_parser import ResultParser
+
+        parser = ResultParser()
+
+        # 解析结果
+        if isinstance(results, dict) and 'results' in results:
+            parsed_results = results['results']
+        else:
+            parsed_results = results
+
+        # 保存结果
+        for model_name, model_data in parsed_results.items():
+            if isinstance(model_data, dict):
+                for dataset_name, metrics in model_data.items():
+                    if isinstance(metrics, dict):
+                        for metric_name, value in metrics.items():
+                            if isinstance(value, (int, float)):
+                                EvaluationResult.objects.create(
+                                    task=task,
+                                    model_name=model_name,
+                                    dataset_name=dataset_name,
+                                    metric_name=metric_name,
+                                    metric_value=value,
+                                    metric_unit='score',
+                                    details={'raw_value': value}
+                                )

@@ -1,63 +1,69 @@
-#!/usr/bin/env python
-"""OpenCompass 评测运行脚本 - 简化版本"""
-import sys
 import os
+import sys
+from pathlib import Path
 
-# 获取脚本路径
-script_dir = os.path.dirname(os.path.abspath(__file__))
+# 获取当前脚本所在目录
+current_dir = Path(__file__).parent.absolute()
+evaluation_dir = current_dir
 
-# 方案1：如果 HuggingFace datasets 已安装，先尝试直接导入它
-try:
-    # 保存原始 sys.path
-    original_path = sys.path.copy()
+# 确保 evaluation 目录在 Python 路径中
+# 这样 opencompass 可以作为包被正确导入
+if str(evaluation_dir) not in sys.path:
+    sys.path.insert(0, str(evaluation_dir))
 
-    # 临时移除可能包含 opencompass 的路径
-    temp_path = []
-    for p in sys.path:
-        if 'opencompass' not in p and script_dir not in p:
-            temp_path.append(p)
-    sys.path = temp_path
+# 如果是从服务运行的，打印调试信息
+if os.environ.get('OPENCOMPASS_RUN_FROM_SERVICE'):
+    print(f"Running from service...")
+    print(f"Current directory: {os.getcwd()}")
+    print(f"Script directory: {current_dir}")
+    print(f"Python path: {sys.path[:3]}...")  # 只打印前3个
 
-    # 导入 HuggingFace datasets
-    import datasets as _hf_datasets
+    # 如果设置了 OPENCOMPASS_ROOT，使用它
+    if 'OPENCOMPASS_ROOT' in os.environ:
+        opencompass_root = Path(os.environ['OPENCOMPASS_ROOT'])
+        print(f"OPENCOMPASS_ROOT: {opencompass_root}")
 
-    # 恢复 sys.path
-    sys.path = original_path
+        # 确保 configs 目录存在
+        configs_dir = opencompass_root / 'configs'
+        if configs_dir.exists():
+            print(f"Configs directory found: {configs_dir}")
+        else:
+            print(f"WARNING: Configs directory not found: {configs_dir}")
 
-    # 将 HuggingFace datasets 注册到 sys.modules
-    sys.modules['datasets'] = _hf_datasets
-    print(f"Successfully loaded HuggingFace datasets from: {_hf_datasets.__file__}")
-
-except ImportError as e:
-    print(f"Warning: Could not import HuggingFace datasets: {e}")
-    print("Some features may not work. Install with: pip install datasets")
-
-# 方案2：设置 OpenCompass 路径
-opencompass_path = os.path.join(script_dir, 'opencompass')
-
-# 确保 OpenCompass 在 Python 路径中，但不要放在最前面
-if opencompass_path not in sys.path:
-    sys.path.append(opencompass_path)
-
-# 设置环境变量
-if 'PYTHONPATH' not in os.environ:
-    os.environ['PYTHONPATH'] = opencompass_path
-else:
-    os.environ['PYTHONPATH'] = opencompass_path + os.pathsep + os.environ['PYTHONPATH']
-
-print(f"Working directory: {os.getcwd()}")
-print(f"OpenCompass path: {opencompass_path}")
-
-# 现在导入 OpenCompass
+# 导入并运行 OpenCompass
 try:
     from opencompass.cli.main import main
 
-    print("Successfully imported opencompass.cli.main")
-except ImportError as e:
-    print(f"Failed to import opencompass: {e}")
-    print(f"Current sys.path: {sys.path[:5]}")  # 只显示前5个
-    raise
+    if __name__ == '__main__':
+        # 运行 main 函数
+        main()
 
-if __name__ == '__main__':
-    print("\nStarting OpenCompass evaluation...")
-    main()
+except ImportError as e:
+    print(f"Error importing OpenCompass: {e}")
+    print(f"Current Python path:")
+    for i, p in enumerate(sys.path):
+        print(f"  {i}: {p}")
+
+    # 尝试查找 opencompass 包
+    opencompass_path = evaluation_dir / 'opencompass'
+    if opencompass_path.exists():
+        print(f"\nOpenCompass directory found at: {opencompass_path}")
+        print("Directory contents:")
+        for item in opencompass_path.iterdir():
+            if item.is_dir():
+                print(f"  [DIR] {item.name}")
+            else:
+                print(f"  [FILE] {item.name}")
+
+        # 检查 cli 目录
+        cli_path = opencompass_path / 'cli'
+        if cli_path.exists():
+            print(f"\nCLI directory found at: {cli_path}")
+            if (cli_path / 'main.py').exists():
+                print("  main.py exists")
+            else:
+                print("  WARNING: main.py not found in cli directory")
+    else:
+        print(f"\nERROR: OpenCompass directory not found at: {opencompass_path}")
+
+    raise
